@@ -19,6 +19,7 @@ Khi bé dùng Apple Pencil, chạm của lòng bàn tay bị bỏ qua (ngón tay
 | `app.js` | Logic: màn hình, giọng đọc, kiểm tra nét, vở ô li, chấm sao, lưu tiến độ |
 | `data.js` | **Nét của 29 chữ cái**, **danh sách câu** và **mọi câu game đọc lên** (`SAY`) |
 | `audio/vi/`, `audio-index.js` | Giọng đọc thu sẵn (Google Cloud Text-to-Speech); câu nào chưa có file thì dùng giọng của máy |
+| `sw.js`, `manifest.webmanifest`, `icon-*.png` | Chạy offline (lưu sẵn trang, giọng đọc ≈ 2 MB và phông chữ; đổi `VERSION` khi cập nhật) và cài lên màn hình chính |
 | `tools/` | `texts.js` lập danh sách câu cần đọc, `gen_audio_google.py` tạo file giọng |
 
 ## Giọng đọc
@@ -34,7 +35,8 @@ Trong `data.js`, thêm một dòng vào `SENTENCES`: `{ t: 'Câu viết.', m: 'G
 
 ## Kế hoạch
 - [x] **Demo**: 29 chữ thường, 3 bậc tô/viết, 10 câu, giọng Google thu sẵn (vi-VN-Chirp3-HD-Leda).
-- [ ] **Bản 1**: âm thanh thu sẵn (tên chữ, tên nét, câu, giải nghĩa) để không phụ thuộc giọng máy; chạy offline (`sw.js`, `manifest`, icon); thêm vào trang chủ; hình Twemoji; góc bố mẹ (bật/tắt giọng, chỉ dùng bút, xem tiến độ).
+- [x] **Bản 1 (phần đã xong)**: âm thanh thu sẵn; chạy offline (`sw.js`, `manifest`, icon); có trên trang chủ.
+- [ ] **Bản 1 (còn lại)**: hình Twemoji; góc bố mẹ (bật/tắt giọng, chỉ dùng bút, xem tiến độ).
 - [ ] **Mở rộng**: dấu thanh (sắc, huyền, hỏi, ngã, nặng); chữ số 0–9; ghép tiếng có nối nét (ba, bà, bé…); chữ hoa; khoảng 40 câu theo chủ đề, dài dần.
 - [ ] **Động lực**: sticker sưu tầm, chuỗi ngày tập, bảng vàng.
 

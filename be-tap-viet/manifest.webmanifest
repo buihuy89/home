@@ -1,0 +1,17 @@
+{
+  "name": "Bé tập viết",
+  "short_name": "Bé tập viết",
+  "description": "Trò chơi tập viết chữ tiếng Việt cho bé 5–6 tuổi: tô từng nét chữ cái theo chiều viết, viết câu trên vở ô li, có giọng đọc",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#8f7bff",
+  "theme_color": "#7c5cff",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

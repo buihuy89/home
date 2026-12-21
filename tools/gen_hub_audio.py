@@ -16,6 +16,7 @@ LINES = {
     'be-hoc-toan': 'Mình cùng học toán nhé!',
     'be-to-mau': 'Mình cùng tô màu nhé!',
     'be-hoc-tieng-trung': 'Mình cùng học tiếng Trung nhé!',
+    'be-tap-viet': 'Mình cùng tập viết nhé!',
 }
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'audio')
 

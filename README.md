@@ -8,6 +8,7 @@ https://buihuy89.github.io/home/
 | Bé vui học toán | https://buihuy89.github.io/home/be-hoc-toan/ | `be-hoc-toan/` |
 | Bé tô màu | https://buihuy89.github.io/home/be-to-mau/ | `be-to-mau/` |
 | Bé học tiếng Trung | https://buihuy89.github.io/home/be-hoc-tieng-trung/ | `be-hoc-tieng-trung/` |
+| Bé tập viết | https://buihuy89.github.io/home/be-tap-viet/ | `be-tap-viet/` |
 
 ## Thêm một game mới
 1. Tạo thư mục mới, ví dụ `be-hoc-chu/`, đặt `index.html` và `icon-512.png` vào đó. Trong game chỉ dùng đường dẫn tương đối.
