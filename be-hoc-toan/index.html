@@ -183,6 +183,15 @@ a.pill{text-decoration:none}
 .basket.big .pile span{width:clamp(34px,9vw,46px);margin:0 -2px -6px}
 .alb-btn{position:relative}
 .alb-btn svg{width:34px;height:34px}
+.pick{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px 0}
+.pick>div{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:clamp(3px,1vw,6px)}
+.pick button{min-height:44px;padding:0 clamp(9px,2.4vw,14px);border:0;border-radius:99px;background:#fff;color:#7a4a1a;font:800 clamp(14px,3.8vw,16px) "Baloo 2",sans-serif;box-shadow:0 3px 0 #0002}
+.pick button.on{background:#ff7a2f;color:#fff;box-shadow:0 3px 0 #b8501a}
+.pick .rg span{font:700 14px "Baloo 2",sans-serif;color:#7a4a1a;margin-right:2px}
+.eq{position:absolute;z-index:6;top:10px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#fffd;border-radius:22px;padding:0 20px;text-align:center;font:800 clamp(34px,8vw,54px)/1.25 "Baloo 2",sans-serif;color:#7a4a1a;box-shadow:0 4px 0 #0002;pointer-events:none}
+.eq:empty{display:none}
+.freerow{display:flex;justify-content:center;padding:6px 0 14px}
+.freerow button{min-height:44px;padding:0 18px;border:0;border-radius:99px;background:#fff;color:#7a4a1a;font:800 16px "Baloo 2",sans-serif;box-shadow:0 3px 0 #0002}
 .ans{display:flex;justify-content:center;align-items:center;gap:clamp(10px,3vw,24px);padding:10px 12px 18px;min-height:96px}
 .ans button.n{width:clamp(72px,18vw,104px);aspect-ratio:1;border:0;border-radius:26px;font:800 clamp(38px,8vw,56px) "Baloo 2",sans-serif;color:#fff;box-shadow:0 6px 0 #0003}
 .ans button.n:nth-child(1){background:#2f80ed}.ans button.n:nth-child(2){background:#ff7a2f}.ans button.n:nth-child(3){background:#2fb36b}
@@ -316,10 +325,12 @@ a.pill{text-decoration:none}
         <div class="game" id="gmap" role="region" aria-label="Bản đồ phiêu lưu">
           <div class="say"></div>
           <div class="world" id="world"></div>
+          <div class="freerow"><button id="freeBtn" type="button"></button></div>
         </div>
 
         <div class="game" id="g1" role="region" aria-label="Đếm quả">
           <div class="say"></div>
+          <div class="pick" id="g1pick"></div>
           <div class="scene" id="s1">
             <div class="sun"></div>
             <div class="cloud" style="left:38%;top:12%"></div>
@@ -327,6 +338,7 @@ a.pill{text-decoration:none}
             <svg class="hills" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40C80 0 160 10 230 36S360 30 400 20V120H0z" fill="#9bd47a"/><path d="M0 70C100 40 200 60 280 52S380 60 400 56V120H0z" fill="#6fbf55"/><path d="M0 96C120 84 260 92 400 86V120H0z" fill="#58a845"/></svg>
             <div class="tree" id="tree"></div>
             <div class="basket" id="basket"></div>
+            <div class="eq" id="eq" aria-live="polite"></div>
           </div>
           <div class="ans" hidden></div>
         </div>

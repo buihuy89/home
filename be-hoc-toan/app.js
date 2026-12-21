@@ -26,14 +26,15 @@ const UNLOCK = 3;                      // thắng 3 vòng ở vùng trước th�
 const STAGE = 8;                       // sau 8 vòng thì có "chặng nghỉ"
 const KEY = 'be-hoc-toan-v2';
 const zero = v => Object.fromEntries(GL.map(g => [g, v]));
-let P = { v: 2, stars: 0, stk: 0, lv: zero(1), wins: zero(0), st: zero(0), bad: zero(0) };
+let P = { v: 2, stars: 0, stk: 0, lv: zero(1), wins: zero(0), st: zero(0), bad: zero(0), free: false, pref: { g1: { mode: 'lv', max: 10 } } };
 try {
   const d = JSON.parse(localStorage.getItem(KEY) || 'null');
-  if (d && d.v === 2) P = { ...P, ...d, lv: { ...P.lv, ...d.lv }, wins: { ...P.wins, ...d.wins }, st: { ...P.st, ...d.st }, bad: { ...P.bad, ...d.bad } };
+  if (d && d.v === 2) P = { ...P, ...d, lv: { ...P.lv, ...d.lv }, wins: { ...P.wins, ...d.wins }, st: { ...P.st, ...d.st }, bad: { ...P.bad, ...d.bad }, pref: { g1: { ...P.pref.g1, ...(d.pref && d.pref.g1) } } };
 } catch (e) { }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { } };
 const S = { cur: 'gmap', sess: 0, stage0: P.stars };
-const isOpen = g => { const i = GL.indexOf(g); return i === 0 || P.wins[GL[i - 1]] >= UNLOCK; };
+const isOpen = g => { const i = GL.indexOf(g); return P.free || i === 0 || P.wins[GL[i - 1]] >= UNLOCK; };
+const freeG1 = () => P.pref.g1.mode !== 'lv';   // bé tự chọn dạng bài: không tự đổi bậc
 const needStars = i => i < 6 ? 3 * (i + 1) : 18 + 5 * (i - 5);   // số sao cần để có nhãn dán thứ i+1
 
 /* ================= âm thanh nền (tiếng "ting", "bốp"…) ================= */
@@ -110,7 +111,7 @@ function flow(g, fn) {
 
 /* ================= phần thưởng, bậc, chặng ================= */
 function renderTop() { $('#stars').textContent = P.stars; $('#stkN').textContent = P.stk; }
-function setLv(g) { const e = $(`#${g} .lv`); if (e) e.textContent = 'Bậc ' + P.lv[g]; }
+function setLv(g) { const e = $(`#${g} .lv`); if (e) e.textContent = g === 'g1' && freeG1() ? 'Tự chọn' : 'Bậc ' + P.lv[g]; }
 function addStar(n = 1) { P.stars += n; renderTop(); save(); }
 function yay() {
   sfx.ding(); const st = $('#stage'), y = document.createElement('div'); y.className = 'yay';
@@ -145,10 +146,10 @@ function banner(title, sub) {
 // sau mỗi vòng thắng: tính bậc, nhãn dán, vùng mới, chặng nghỉ. Trả về 'go' | 'map' | 'to:gX'
 async function roundEnd(c, g, miss, assisted) {
   P.wins[g]++; S.sess++;
-  const clean = !miss && !assisted, bad = miss >= 2 || assisted;
+  const clean = !miss && !assisted, bad = miss >= 2 || assisted, fixed = g === 'g1' && freeG1();
   let up = false;
-  if (clean) { P.st[g]++; if (P.st[g] >= 3 && P.lv[g] < MAXLV[g]) { P.lv[g]++; P.st[g] = 0; up = true; } } else P.st[g] = 0;
-  if (bad) { P.bad[g]++; if (P.bad[g] >= 2 && P.lv[g] > 1) { P.lv[g]--; P.bad[g] = 0; } } else P.bad[g] = 0;
+  if (fixed) { /* bé tự chọn dạng bài: giữ nguyên bậc */ } else if (clean) { P.st[g]++; if (P.st[g] >= 3 && P.lv[g] < MAXLV[g]) { P.lv[g]++; P.st[g] = 0; up = true; } } else P.st[g] = 0;
+  if (fixed) { } else if (bad) { P.bad[g]++; if (P.bad[g] >= 2 && P.lv[g] > 1) { P.lv[g]--; P.bad[g] = 0; } } else P.bad[g] = 0;
   save(); setLv(g);
   if (up) { sfx.up(); banner('Bậc mới!', 'Bậc ' + P.lv[g]); await c.say([L.levelUp]); await c.w(500); }
   while (P.stk < STK.length && P.stars >= needStars(P.stk)) {
@@ -214,9 +215,13 @@ $('#basket').innerHTML = BASKET_BACK + '<div class="pile" id="pile"></div>' + BA
 const fruitBtn = s => `<button class="fruit" data-s="${s}" style="left:${POS[s][0]}%;top:${POS[s][1]}%" aria-label="Quả ${FR[g1.kind].n}">${fruit(g1.kind)}</button>`;
 function tally1() { $('#cnt').textContent = g1.n; $('#dots').innerHTML = Array.from({ length: g1.goal }, (_, i) => `<i class="${i < g1.n ? 'on' : ''}"></i>`).join(''); }
 function g1Make() {
-  const lv = P.lv.g1; let r, tries = 0;
+  const lv = P.lv.g1, pf = P.pref.g1, X = pf.max; let r, tries = 0;
   do {
-    if (lv === 1) r = { mode: 'auto', goal: rnd(1, 5) };
+    if (pf.mode === 'count') r = pick(['auto', 'done']) === 'auto' ? { mode: 'auto', goal: rnd(1, X) } : { mode: 'done', goal: rnd(3, X) };
+    else if (pf.mode === 'add') { const a = rnd(1, X - 1), b = rnd(1, Math.min(5, X - a)); r = { mode: 'add', a, b, goal: a + b }; }
+    else if (pf.mode === 'sub') { const a = rnd(3, X), b = rnd(1, Math.min(5, a - 1)); r = { mode: 'take', a, b, goal: a - b }; }
+    else if (pf.mode === 'flash') r = { mode: 'flash', goal: rnd(3, Math.min(9, X)) };
+    else if (lv === 1) r = { mode: 'auto', goal: rnd(1, 5) };
     else if (lv === 2) r = { mode: 'auto', goal: rnd(4, 8) };
     else if (lv === 3) r = { mode: 'done', goal: rnd(3, 8) };
     else if (lv === 4) r = { mode: 'done', goal: rnd(6, 10) };
@@ -230,13 +235,24 @@ function g1Make() {
   } while (r.sig === g1.last && ++tries < 8);
   g1.last = r.sig; return r;
 }
+const eqT = done => `${g1.a} ${g1.mode === 'add' ? '+' : '−'} ${g1.b} = ${done ? g1.goal : '?'}`;
+function pickBar() {
+  const pf = P.pref.g1, M = [['lv', 'Tự động'], ['count', 'Đếm'], ['add', 'Cộng +'], ['sub', 'Trừ −'], ['flash', 'Nhanh mắt']];
+  $('#g1pick').innerHTML = '<div>' + M.map(([k, t]) => `<button data-m="${k}" class="${pf.mode === k ? 'on' : ''}">${t}</button>`).join('') + '</div>'
+    + (pf.mode === 'lv' ? '' : '<div class="rg"><span>Số lớn nhất</span>' + [5, 10].map(x => `<button data-x="${x}" class="${pf.max === x ? 'on' : ''}">${x}</button>`).join('') + '</div>');
+}
+$('#g1pick').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; ctx();
+  const pf = P.pref.g1; if (b.dataset.m) pf.mode = b.dataset.m; else if (b.dataset.x) pf.max = +b.dataset.x; else return;
+  save(); stopVoice(); g1.lock = false; g1Start(true);
+});
 function g1Start(talk) {
   TOK.g1++; const R = g1Make();
   Object.assign(g1, { a: 0, b: 0 }, R, { n: 0, added: 0, removed: 0, lock: false, miss: 0, stack: [] });
   $('#basket').classList.toggle('blind', ['add', 'take', 'flash'].includes(R.mode));
   $('#basket').classList.toggle('nodots', R.mode !== 'auto');
   $('#basket').classList.toggle('big', R.mode !== 'auto');
-  clearAns('g1'); setLv('g1');
+  clearAns('g1'); setLv('g1'); pickBar(); $('#eq').textContent = '';
   const m = R.mode === 'auto' ? Math.min(12, R.goal + 2 + rnd(0, 1)) : R.mode === 'done' ? Math.min(12, R.goal + 2) : R.mode === 'add' ? R.b + 3 : 0;
   $('#fr').innerHTML = POS.slice(0, m).map((_, s) => fruitBtn(s)).join('');
   $$('#fr .fruit').forEach(drag1);
@@ -256,16 +272,18 @@ function into1(el) {
   el.remove(); sfx.pop();
   if (g1.mode === 'add') {
     g1.added++; speak(NUM[g1.added]);
-    if (g1.added === g1.b) { g1.lock = true; flow('g1', async c => { await c.w(800); await g1Ask(c, L.g1in(g1.goal)); }); }
+    if (g1.added === g1.b) { g1.lock = true; flow('g1', async c => { await c.w(800); await g1Ask(c); }); }
     return;
   }
   const sp = speak(NUM[n]); tally1();
   if (g1.mode === 'auto' && n === g1.goal) { g1.lock = true; flow('g1', async c => { await sp; c.ok(); await c.w(600); await finish(c, 'g1', 0, false, [L.g1ok(n, FR[g1.kind].n)]); }); }
 }
-async function g1Ask(c, praise) {
+async function g1Ask(c) {
+  $('#eq').textContent = eqT(0);
   await c.say([L.g1ask]);
   const r = await choose(c, 'g1', g1.goal, { max: 12 });
-  await finish(c, 'g1', g1.miss + r.miss, r.assisted, [praise]);
+  $('#eq').textContent = eqT(1);
+  await finish(c, 'g1', g1.miss + r.miss, r.assisted, [L.g1in(g1.goal), L.g1eq(g1.a, g1.b, g1.goal, g1.mode === 'take')]);
 }
 function g1Flash() {
   TOK.g1++; flow('g1', async c => {
@@ -284,7 +302,7 @@ $('#pile').addEventListener('click', e => {
     sp.remove(); g1.n--; $('#fr').insertAdjacentHTML('beforeend', fruitBtn(s)); drag1($('#fr').lastElementChild); sfx.pop(); tally1(); if (g1.n > 0) speak(NUM[g1.n]);
   } else if (g1.mode === 'take' && sp.classList.contains('tk')) {     // lấy ra khỏi giỏ
     sp.classList.remove('tk'); sp.classList.add('out'); g1.removed++; sfx.pop(); speak(NUM[g1.removed]); setTimeout(() => sp.remove(), 330);
-    if (g1.removed === g1.b) { g1.lock = true; flow('g1', async c => { await c.w(900); await g1Ask(c, L.g1in(g1.goal)); }); }
+    if (g1.removed === g1.b) { g1.lock = true; flow('g1', async c => { await c.w(900); await g1Ask(c); }); }
   }
 });
 $('#g1 .ans').addEventListener('click', e => {
@@ -781,8 +799,10 @@ function drawMap(talk) {
     return `<button class="zone${open ? '' : ' lock'}${S.newZone === g ? ' new' : ''}" data-g="${g}" style="left:${pts[i][0]}%;top:${pts[i][1]}%;--zc:${z.c}" aria-label="${z.n}${open ? '' : ', chưa mở'}"><span class="ico">${z.ic()}<span class="lk">${IC.lock}</span></span><b>${z.n}</b><span class="pips" aria-hidden="true">${Array.from({ length: MAXLV[g] }, (_, k) => `<i class="${k < P.lv[g] ? 'on' : ''}"></i>`).join('')}</span></button>`;
   }).join('');
   $('#world').innerHTML = road + deco + zones;
+  $('#freeBtn').textContent = P.free ? '🔒 Chơi theo thứ tự' : '🔓 Mở hết các vùng';
   say('gmap', [L.map], talk);
 }
+$('#freeBtn').addEventListener('click', () => { ctx(); P.free = !P.free; save(); sfx.ding(); drawMap(false); });
 $('#world').addEventListener('click', e => {
   const z = e.target.closest('.zone'); if (!z) return; ctx();
   if (z.classList.contains('lock')) { z.classList.remove('shake'); void z.offsetWidth; z.classList.add('shake'); sfx.oops(); say('gmap', [L.locked]); return; }

@@ -1,11 +1,11 @@
 /* Sân chơi của bé – offline cache cho trang chủ và Bé vui học toán.
    Bé tô màu, Bé học tiếng Trung, Bé tập viết và Nhân vật của bé có service worker riêng trong thư mục của mình.
    Đổi VERSION khi cập nhật để máy tải bản mới. */
-const VERSION = 'hub-v10';
+const VERSION = 'hub-v11';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'be-hoc-toan/', 'be-hoc-toan/index.html', 'be-hoc-toan/audio-index.js', 'be-hoc-toan/lines.js', 'be-hoc-toan/art.js', 'be-hoc-toan/app.js', 'be-hoc-toan/icon-192.png', 'be-hoc-toan/icon-512.png', 'be-to-mau/icon-512.png', 'be-hoc-tieng-trung/icon-512.png', 'be-tap-viet/icon-512.png', 'nhan-vat-cua-be/icon-512.png',
   'audio/be-hoc-toan.mp3', 'audio/be-to-mau.mp3', 'audio/be-hoc-tieng-trung.mp3', 'audio/be-tap-viet.mp3', 'audio/nhan-vat-cua-be.mp3'];
-/* Lời dẫn của Bé vui học toán (≈ 4 MB) lưu sẵn để chạy offline; lỗi thì bỏ qua, file nào thiếu sẽ lưu dần khi nghe. */
+/* Lời dẫn của Bé vui học toán (≈ 5 MB) lưu sẵn để chạy offline; lỗi thì bỏ qua, file nào thiếu sẽ lưu dần khi nghe. */
 async function precacheToan() {
   try {
     const c = await caches.open(VERSION);

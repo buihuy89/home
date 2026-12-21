@@ -38,6 +38,8 @@ Lời dẫn của game (đề bài, số đếm, lời khen…) cũng là mp3 gi
 - **Tiến độ** lưu ở `localStorage` (khóa `be-hoc-toan-v2`): sao, nhãn dán, bậc và số vòng thắng của từng trò. Trên iPad, ứng dụng thêm vào Màn hình chính có bộ nhớ riêng, tách khỏi Safari.
 - **Tự chỉnh độ khó:** đúng liền 3 vòng không cần gợi ý thì lên bậc; 2 vòng liền phải nhờ máy làm mẫu hoặc sai từ 2 lần thì xuống bậc. Mỗi trò có 4–6 bậc, đề ra ngẫu nhiên theo bậc.
 - **Gợi ý 3 tầng khi sai:** nhắc lại → đáp án sáng lên → máy làm mẫu (vòng đó không tính là "sạch").
+- **Mở hết các vùng:** nút ở cuối bản đồ (lưu trong `P.free`) cho bé vào thẳng mọi vùng, bấm lần nữa để quay lại chơi theo thứ tự.
+- **Đếm quả tự chọn:** thanh chọn ở đầu màn Đếm quả (Tự động / Đếm / Cộng / Trừ / Nhanh mắt, số lớn nhất 5 hoặc 10; lưu trong `P.pref.g1`). Khi chọn tay, bậc không tự đổi. Cộng/trừ hiện phép tính (vd `6 + 1 = ?`) và đọc "sáu cộng một bằng bảy".
 - **Bản đồ:** thắng 3 vòng ở một vùng thì mở vùng kế tiếp. Cứ 3–5 sao thì được một nhãn dán trong album (30 nhãn). Sau 8 vòng có "chặng nghỉ".
 - **Thêm một trò mới:** thêm vào `GL`, `ZN`, `MAXLV` và `START` trong `app.js`, thêm khối `<div class="game" id="gN">` trong `index.html`, thêm câu vào `lines.js`.
 

@@ -47,6 +47,7 @@
     g1in: n => `Đúng rồi! Trong giỏ có ${n} quả.`,
     g1flash: 'Nhìn nhanh nhé! Có mấy quả?',
     g1flashOk: n => `Đúng rồi! Có ${n} quả.`,
+    g1eq: (a, b, s, sub) => `${NUM[a]} ${sub ? 'trừ' : 'cộng'} ${NUM[b]} bằng ${NUM[s]}.`,
     // ---- chợ mini ----
     g2buy: (c, n) => `${CUST[c][0]} mua ${n} cái bánh. Con đưa bánh cho ${CUST[c][1]} nhé!`,
     g2cakes: n => `Đủ ${n} cái bánh rồi!`,
@@ -114,12 +115,14 @@
     NUM.slice(1).forEach(add);
     (function walk(o) { Object.values(o).forEach(v => { if (typeof v === 'string') add(v); else if (v && typeof v === 'object') walk(v); }); })(L);
     FRUIT.forEach(k => {
-      range(1, 8).forEach(n => add(L.g1auto(n, k)));
+      range(1, 10).forEach(n => add(L.g1auto(n, k)));
       range(3, 10).forEach(n => add(L.g1done(n, k)));
       range(1, 10).forEach(n => add(L.g1ok(n, k)));
     });
     range(1, 10).forEach(n => { add(L.g1has(n)); add(L.g1in(n)); add(L.g1flashOk(n)); });
     range(1, 5).forEach(n => { add(L.g1add(n)); add(L.g1take(n)); });
+    range(1, 9).forEach(a => range(1, 10 - a).forEach(b => add(L.g1eq(a, b, a + b, false))));
+    range(2, 10).forEach(a => range(1, a - 1).forEach(b => add(L.g1eq(a, b, a - b, true))));
     Object.keys(CUST).forEach(c => range(1, 5).forEach(n => add(L.g2buy(c, n))));
     range(1, 5).forEach(n => add(L.g2cakes(n)));
     [1, 2].forEach(p => add(L.g2price(p)));
