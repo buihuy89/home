@@ -26,5 +26,10 @@ File được tạo bằng Google Cloud Text-to-Speech, giọng `vi-VN-Chirp3-HD
 3. Thêm `data-audio="audio/be-hoc-chu.mp3"` vào ô game trong `index.html`.
 4. Thêm file mp3 vào `FILES` trong `sw.js` và đổi `VERSION`.
 
+### Giọng đọc trong Bé vui học toán
+Lời dẫn của game (đề bài, số đếm, lời khen…) cũng là mp3 giọng `vi-VN-Chirp3-HD-Leda`, nằm trong `be-hoc-toan/audio/`. Bảng "câu → file" nằm ở `be-hoc-toan/audio-index.js`; game tra bảng này, câu nào không có thì ghi cảnh báo "thiếu lời dẫn mp3" ở console và đọc bằng giọng trình duyệt.
+- Khi sửa hoặc thêm câu trong game: cập nhật hàm `sentences()` trong `tools/gen_toan_audio.py` cho khớp, rồi chạy `GOOGLE_TTS_API_KEY=... python3 tools/gen_toan_audio.py` (chỉ tạo câu mới, xoá file không còn dùng; `--list` để xem danh sách câu).
+- Sau đó đổi `VERSION` trong `sw.js` để máy tải bản mới. Service worker của trang chủ tự lưu sẵn các mp3 này để chạy offline.
+
 ## Cài lên iPad
 Mở https://buihuy89.github.io/home/ bằng Safari, bấm **Chia sẻ → Thêm vào Màn hình chính**.
