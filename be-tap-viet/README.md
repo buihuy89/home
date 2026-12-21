@@ -33,7 +33,7 @@ Nét của chữ cái lấy theo đường giữa nét của phông, rồi chia 
 Trong `data.js`, thêm một dòng vào `SENTENCES`: `{ t: 'Câu viết.', m: 'Giải nghĩa cho bé.', e: '🐱🐭' }`. Câu nên ngắn (tối đa khoảng 6 tiếng).
 
 ## Kế hoạch
-- [x] **Demo**: 29 chữ thường, 3 bậc tô/viết, 10 câu, giọng Google thu sẵn (vi-VN-Chirp3-HD-Aoede).
+- [x] **Demo**: 29 chữ thường, 3 bậc tô/viết, 10 câu, giọng Google thu sẵn (vi-VN-Chirp3-HD-Leda).
 - [ ] **Bản 1**: âm thanh thu sẵn (tên chữ, tên nét, câu, giải nghĩa) để không phụ thuộc giọng máy; chạy offline (`sw.js`, `manifest`, icon); thêm vào trang chủ; hình Twemoji; góc bố mẹ (bật/tắt giọng, chỉ dùng bút, xem tiến độ).
 - [ ] **Mở rộng**: dấu thanh (sắc, huyền, hỏi, ngã, nặng); chữ số 0–9; ghép tiếng có nối nét (ba, bà, bé…); chữ hoa; khoảng 40 câu theo chủ đề, dài dần.
 - [ ] **Động lực**: sticker sưu tầm, chuỗi ngày tập, bảng vàng.

@@ -14,7 +14,7 @@ from concurrent.futures import ThreadPoolExecutor
 args = sys.argv[1:]
 texts_path = args[0]
 force = '--force' in args
-VOICE = args[args.index('--voice') + 1] if '--voice' in args else 'vi-VN-Chirp3-HD-Aoede'
+VOICE = args[args.index('--voice') + 1] if '--voice' in args else 'vi-VN-Chirp3-HD-Leda'
 RATE = {'normal': 0.95, 'slow': 0.8}
 T = json.load(open(texts_path))
 
