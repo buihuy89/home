@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Bé tập viết</title>
+<meta name="claude:search" content="Trò chơi tập viết chữ tiếng Việt cho bé 5–6 tuổi chuẩn bị vào lớp 1. Bé chọn chữ cái, xem mẫu từng nét có số thứ tự và mũi tên chỉ chiều viết, rồi tô theo bằng ngón tay hoặc Apple Pencil trên ô li lớn; sau đó tập viết cả câu trên vở ô li, nghe đọc câu và giải nghĩa. Giống vở tập viết lớp 1 bản điện tử.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#7c5cff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bé tập viết">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@700;800&family=Playwrite+VN:wght@300&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#2b2160;--violet:#7c5cff;--violet-d:#4b2fc9;--sun:#ffd447;--paper:#fffdf6;--line:#cfc6f2;--mint:#22b573;--orange:#ff7a2f}
+*{box-sizing:border-box;min-width:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:#8f7bff;color:var(--ink);font:18px/1.4 Nunito,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--orange);outline-offset:3px}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.screen.on{display:flex}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:60px}
+.round{width:56px;height:56px;flex:none;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:26px;box-shadow:0 4px 0 #0002}
+.round:active,.big:active,.pill:active{transform:translateY(3px);box-shadow:0 1px 0 #0002}
+.pill{height:52px;padding:0 18px;border-radius:99px;background:#fff;display:inline-flex;align-items:center;gap:8px;font:800 20px/1 "Baloo 2",Nunito,sans-serif;box-shadow:0 4px 0 #0002;white-space:nowrap}
+.pill.go{background:var(--sun)}
+.pill.ok{background:var(--mint);color:#fff}
+.title{font:800 clamp(24px,3.6vw,34px)/1.1 "Baloo 2",Nunito,sans-serif;color:#fff;text-shadow:0 3px 0 #0003;margin:0}
+.grow{flex:1}
+
+/* Trang đầu */
+#home{background:linear-gradient(#8f7bff,#b6a8ff 60%,#ffe9a8);align-items:center;justify-content:center;gap:clamp(18px,4vh,40px);text-align:center}
+#home h1{margin:0;font:800 clamp(46px,9vw,84px)/1 "Baloo 2",Nunito,sans-serif;color:#fff;-webkit-text-stroke:6px var(--violet-d);paint-order:stroke fill;text-shadow:0 7px 0 var(--violet-d)}
+#home h1 small{display:block;font-size:.36em;-webkit-text-stroke:0;text-shadow:none;color:#2b2160;margin-top:10px}
+.cards{display:flex;flex-wrap:wrap;gap:clamp(16px,3vw,36px);justify-content:center}
+.big{width:clamp(220px,34vw,330px);aspect-ratio:1.15;border-radius:32px;background:var(--paper);box-shadow:0 8px 0 #0003,0 18px 30px #2b216033;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px;position:relative;overflow:hidden}
+.big .hw{font:300 clamp(54px,8vw,80px)/1.1 "Playwrite VN",cursive;color:var(--violet-d)}
+.big .hw.s{font-size:clamp(30px,4.4vw,42px)}
+.big b{font:800 clamp(22px,3vw,30px)/1.1 "Baloo 2",Nunito,sans-serif}
+.big::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 calc(25% - 1px),#cfc6f288 calc(25% - 1px) 25%);opacity:.7;pointer-events:none}
+.home-btn{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));text-decoration:none}
+
+/* Bảng chữ cái */
+#abc{background:#8f7bff}
+.grid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(84px,12vw,120px),1fr));gap:clamp(10px,1.6vw,18px);padding:14px 4px 20px;align-content:start;-webkit-overflow-scrolling:touch}
+.tile{aspect-ratio:1;border-radius:24px;background:var(--paper);box-shadow:0 5px 0 #0003;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.tile .hw{font:300 clamp(38px,5.4vw,54px)/1 "Playwrite VN",cursive;color:var(--violet-d);margin-top:-6px}
+.tile .st{position:absolute;bottom:7px;font-size:13px;letter-spacing:1px;color:#d9d3f3}
+.tile .st i{font-style:normal;color:#ffb800}
+.tile:active{transform:translateY(3px)}
+
+/* Viết chữ cái */
+#letter{background:#efeaff}
+#letter .title{color:var(--ink);text-shadow:none}
+.lt{height:60px;min-width:60px;padding:0 14px;border-radius:20px;background:var(--violet);color:#fff;font:300 40px/1 "Playwrite VN",cursive;display:grid;place-items:center;box-shadow:0 4px 0 var(--violet-d)}
+.word{display:inline-flex;align-items:center;gap:8px;height:52px;padding:0 16px 0 8px;border-radius:99px;background:#fff;font:800 21px/1 "Baloo 2",sans-serif;box-shadow:0 4px 0 #0002}
+.word .em{font-size:32px}
+.steps{display:flex;gap:6px}
+.step{height:44px;padding:0 12px;border-radius:99px;background:#fff;font:800 16px/1 "Baloo 2",sans-serif;color:#9a90c8;display:inline-flex;align-items:center;gap:4px;box-shadow:0 3px 0 #0001}
+.step.cur{background:var(--violet);color:#fff}
+.step.done{color:#e09b00}
+.board{position:relative;flex:1;margin:8px 0;border-radius:28px;background:var(--paper);box-shadow:inset 0 0 0 3px #e2dbff;overflow:hidden}
+.board svg,.board canvas,.paper svg,.paper canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.board canvas,.paper canvas{touch-action:none}
+.hint{min-height:30px;text-align:center;font:800 clamp(18px,2.4vw,23px)/1.3 "Baloo 2",sans-serif;color:var(--violet-d)}
+.bottom{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+.pulse{animation:pulse 1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{50%{transform:scale(1.25)}}
+
+/* Viết câu */
+#sent{background:#ffe9a8}
+#sent .title{color:var(--ink);text-shadow:none}
+.meaning{display:flex;align-items:center;gap:12px;background:#fff;border-radius:22px;padding:8px 16px;box-shadow:0 4px 0 #0001;margin-top:8px}
+.meaning .pic{font-size:clamp(40px,6vw,58px);line-height:1;flex:none}
+.meaning p{margin:0;font:700 clamp(17px,2.2vw,21px)/1.3 Nunito,sans-serif}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.chip{height:46px;padding:0 14px;border-radius:14px;background:#fff;font:300 24px/1 "Playwrite VN",cursive;color:var(--violet-d);box-shadow:0 3px 0 #0002}
+.chip.say{background:var(--violet);color:#fff}
+.paper{position:relative;flex:1;margin:10px 0 8px;border-radius:18px;background:var(--paper);box-shadow:0 5px 0 #0002;overflow:hidden}
+.colors{display:flex;gap:8px;align-items:center}
+.sw{width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 4px #fff,0 3px 0 #0002}
+.sw.on{box-shadow:inset 0 0 0 4px #fff,0 0 0 4px var(--ink)}
+
+/* Chúc mừng */
+.modal{position:fixed;inset:0;background:#2b216088;display:none;place-items:center;z-index:5;padding:20px}
+.modal.on{display:grid}
+.card{background:#fff;border-radius:32px;padding:26px 28px;text-align:center;max-width:460px;width:100%;box-shadow:0 10px 0 #0003}
+.card .stars{font-size:58px;letter-spacing:6px;line-height:1.1}
+.card .stars i{font-style:normal;filter:grayscale(1) opacity(.25)}
+.card .stars i.on{filter:none}
+.card h2{margin:8px 0 4px;font:800 30px/1.15 "Baloo 2",sans-serif}
+.card p{margin:0 0 18px;font-weight:700}
+.card .bottom{gap:12px}
+.burst{position:fixed;pointer-events:none;font-size:34px;z-index:6;animation:fly 1.1s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(260deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(max-width:620px){.round{width:48px;height:48px;font-size:22px}.pill{height:46px;font-size:18px;padding:0 14px}.step{height:38px;font-size:14px;padding:0 9px}}
+</style>
+</head>
+<body>
+
+<section id="home" class="screen on">
+  <a class="round home-btn" href="../" aria-label="Về sân chơi">🏠</a>
+  <h1>Bé tập viết<small>Cầm bút lên nào, mình cùng viết thật đẹp!</small></h1>
+  <div class="cards">
+    <button class="big" data-go="abc"><span class="hw">a ă â</span><b>Viết chữ cái</b></button>
+    <button class="big" data-go="sent"><span class="hw s">Bé đi học.</span><b>Viết câu</b></button>
+  </div>
+</section>
+
+<section id="abc" class="screen">
+  <div class="top"><button class="round" data-go="home" aria-label="Quay lại">⬅️</button><h2 class="title">Bảng chữ cái</h2></div>
+  <div class="grid" id="tiles"></div>
+</section>
+
+<section id="letter" class="screen">
+  <div class="top">
+    <button class="round" data-go="abc" aria-label="Về bảng chữ cái">⬅️</button>
+    <button class="lt" id="lt" aria-label="Nghe tên chữ"></button>
+    <button class="word" id="word"></button>
+    <span class="grow"></span>
+    <div class="steps" id="steps"></div>
+  </div>
+  <div class="board" id="board"><svg id="bsvg"></svg><canvas id="bink"></canvas></div>
+  <div class="hint" id="hint"></div>
+  <div class="bottom">
+    <button class="pill" id="prevL">◀</button>
+    <button class="pill go" id="demo">👀 Xem mẫu</button>
+    <button class="pill" id="redo">🧽 Viết lại</button>
+    <button class="pill" id="nextL">▶</button>
+  </div>
+</section>
+
+<section id="sent" class="screen">
+  <div class="top">
+    <button class="round" data-go="home" aria-label="Quay lại">⬅️</button>
+    <h2 class="title" id="sNum"></h2>
+    <span class="grow"></span>
+    <button class="pill" id="prevS">◀</button>
+    <button class="pill" id="nextS">▶</button>
+  </div>
+  <div class="meaning"><span class="pic" id="sPic"></span><div><p id="sMean"></p><div class="chips" id="chips"></div></div></div>
+  <div class="paper" id="paper"><svg id="psvg"></svg><canvas id="pink"></canvas></div>
+  <div class="bottom">
+    <div class="colors" id="colors"></div>
+    <button class="pill" id="undo">↩️ Xoá nét</button>
+    <button class="pill" id="wipe">🧽 Xoá hết</button>
+    <button class="pill ok" id="doneS">✔ Con viết xong rồi</button>
+  </div>
+</section>
+
+<div class="modal" id="modal"><div class="card">
+  <div class="stars" id="mStars"><i>⭐</i><i>⭐</i><i>⭐</i></div>
+  <h2 id="mTitle"></h2><p id="mText"></p>
+  <div class="bottom" id="mBtns"></div>
+</div></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
