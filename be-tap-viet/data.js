@@ -92,3 +92,39 @@ window.strokePath = (p) => {
   }
   return d;
 };
+
+/* Chiều viết của một nét, tính từ đoạn đầu (khoảng 0,8 li) của nét. */
+window.strokeDir = (s) => {
+  if (s.dot) return 'chấm một chấm nhỏ ở trên đầu';
+  const pts = s.p.trim().split(/\s+/).map(t => t.replace('!', '').split(',').map(Number));
+  let a = pts[0], b = pts[pts.length - 1], run = 0;
+  for (let i = 1; i < pts.length; i++) {
+    run += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    if (run >= .8) { b = pts[i]; break; }
+  }
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  if (Math.abs(dy) > Math.abs(dx) * 1.3) return dy > 0 ? 'viết từ trên xuống' : 'viết từ dưới lên';
+  if (Math.abs(dx) > Math.abs(dy) * 1.3) return dx > 0 ? 'viết từ trái sang phải' : 'viết từ phải sang trái';
+  return dy < 0 ? (dx > 0 ? 'đưa bút chéo lên bên phải' : 'đưa bút chéo lên bên trái') : (dx > 0 ? 'đưa bút chéo xuống bên phải' : 'đưa bút chéo xuống bên trái');
+};
+
+/* Mọi câu game đọc lên. Âm thanh thu sẵn (audio/) được tạo từ đúng các câu này – sửa câu ở đây thì chạy lại tools/gen_audio_google.py. */
+window.SAY = {
+  intro: l => `Chữ ${l.say}. ${l.say}, ${l.word}.`,
+  name: l => `Chữ ${l.say}.`,
+  word: l => `${l.say}, ${l.word}.`,
+  stroke: (s, j) => `Nét ${j + 1}: ${s.n}, ${strokeDir(s)}.`,
+  levels: ['Bây giờ con tô theo nét nhé.', 'Bây giờ con viết theo các chấm nhé.', 'Bây giờ con tự viết nhé. Bắt đầu từ chấm màu.'],
+  praise: ['Giỏi quá!', 'Con viết đẹp lắm!', 'Tuyệt vời!', 'Đúng rồi, giỏi lắm!'],
+  yourTurn: ['Con tô theo nhé!', 'Đến lượt con!'],
+  sent: ['Con viết đẹp quá!', 'Con viết tốt lắm!', 'Con tô gọn trong nét chữ hơn nhé!', 'Con cố gắng lắm! Lần sau tô kín nét hơn nhé.', 'Con hãy tô theo các chữ màu tím nhạt trước nhé!'],
+  chip: w => w.replace(/[.,!?]/g, ''),
+};
+/* slow: câu cho bé tập viết và từng từ (đọc chậm hơn). */
+window.spokenTexts = () => {
+  const S = window.SAY, normal = new Set(), slow = new Set();
+  for (const l of LETTERS) { [S.intro(l), S.name(l), S.word(l)].forEach(t => normal.add(t)); l.strokes.forEach((s, j) => normal.add(S.stroke(s, j))); }
+  [...S.levels, ...S.praise, ...S.yourTurn, ...S.sent].forEach(t => normal.add(t));
+  for (const s of SENTENCES) { slow.add(s.t); normal.add(s.m); s.t.split(' ').forEach(w => slow.add(S.chip(w))); }
+  return { normal: [...normal].filter(t => !slow.has(t)), slow: [...slow] };
+};

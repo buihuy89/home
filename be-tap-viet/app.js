@@ -7,7 +7,6 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const COLORS = ['#ff7a2f', '#2f9bff', '#22b573', '#e84393'];
-const PRAISE = ['Giỏi quá!', 'Con viết đẹp lắm!', 'Tuyệt vời!', 'Đúng rồi, giỏi lắm!'];
 
 /* ---------------- Lưu tiến độ (trong trình duyệt của máy này) ---------------- */
 const DB = { L: {}, S: {} };
@@ -18,8 +17,7 @@ const save = () => { try { localStorage.setItem('btv1', JSON.stringify(DB)); } c
 let AC = null;
 const tone = notes => {
   try {
-    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    if (AC.state === 'suspended') AC.resume();
+    ctx();
     const t0 = AC.currentTime;
     for (const [f, t, d, type = 'sine', g = .16] of notes) {
       const o = AC.createOscillator(), v = AC.createGain();
@@ -35,14 +33,53 @@ const SFX = {
   yay: () => tone([[523, 0, .2], [659, .1, .2], [784, .2, .2], [1047, .3, .45]]),
 };
 
-/* ---------------- Giọng đọc tiếng Việt (giọng có sẵn của máy) ---------------- */
+/* ---------------- Giọng đọc tiếng Việt ----------------
+   Ưu tiên file thu sẵn (audio/vi/*.mp3, danh mục trong audio-index.js, tạo bằng Google Text-to-Speech);
+   câu nào chưa có file thì dùng giọng đọc có sẵn của máy. */
+const ctx = () => {
+  AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+  if (AC.state === 'suspended') AC.resume();
+  return AC;
+};
+// iPad chỉ cho phát âm thanh sau lần chạm đầu tiên: mở khoá ngay khi bé chạm.
+addEventListener('pointerdown', () => { try { const c = ctx(), b = c.createBuffer(1, 1, 22050), n = c.createBufferSource(); n.buffer = b; n.connect(c.destination); n.start(0); } catch (e) {} }, { capture: true });
+const CLIPS = window.AUDIO_IDX || {}, BUF = new Map();
+const clip = t => {
+  if (!CLIPS[t]) return Promise.resolve(null);
+  if (!BUF.has(t)) BUF.set(t, fetch('audio/vi/' + CLIPS[t] + '.mp3').then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); })
+    .then(a => new Promise((ok, no) => ctx().decodeAudioData(a, ok, no))).catch(() => null));
+  return BUF.get(t);
+};
 const Voice = {
-  v: null,
+  v: null, src: null, gen: 0,
   load() { try { const vs = speechSynthesis.getVoices() || []; this.v = vs.find(v => /^vi/i.test(v.lang) && /Linh|Premium|Enhanced|Google/i.test(v.name)) || vs.find(v => /^vi/i.test(v.lang)) || null; } catch (e) {} },
-  stop() { try { speechSynthesis.cancel(); } catch (e) {} },
-  say(text, rate = .85) {
+  stop() {
+    this.gen++;
+    if (this.src) { try { this.src.onended = null; this.src.stop(); } catch (e) {} this.src = null; }
+    try { speechSynthesis.cancel(); } catch (e) {}
+  },
+  preload(list) { list.forEach(clip); },
+  async say(text, rate = .85) {
+    if (!text) return;
+    const g = ++this.gen;
+    if (this.src) { try { this.src.onended = null; this.src.stop(); } catch (e) {} this.src = null; }
+    const buf = await clip(text);
+    if (g !== this.gen) return;
+    if (buf) {
+      return new Promise(res => {
+        try {
+          const n = ctx().createBufferSource(); n.buffer = buf; n.connect(ctx().destination);
+          n.onended = () => { if (this.src === n) this.src = null; res(); };
+          this.src = n; n.start(0);
+          setTimeout(res, buf.duration * 1000 + 400);
+        } catch (e) { res(); }
+      });
+    }
+    return this.tts(text, rate);
+  },
+  tts(text, rate) {
     return new Promise(res => {
-      if (!('speechSynthesis' in window) || !text) return res();
+      if (!('speechSynthesis' in window)) return res();
       if (!this.v) this.load();
       let done = false; const fin = () => { if (!done) { done = true; res(); } };
       try {
@@ -150,14 +187,7 @@ const LEVELS = [{ name: 'Tô theo', tol: .5, start: .75 }, { name: 'Theo chấm'
 const LS = { token: 0, demo: false, keep: [0, 0], i: 0, lvl: 0, k: 0, prog: 0, active: false, blocked: false, off: 0, busy: false, strokes: [], ink: [], cur: null, last: null, vb: null };
 const bsvg = $('bsvg'), bink = $('bink');
 
-function dirText(s) {
-  if (s.dot) return 'chấm một chấm nhỏ ở trên đầu';
-  const a = s.pts[0], b = s.pts[Math.min(s.pts.length - 1, Math.ceil(.8 / s.step))];
-  const dx = b.x - a.x, dy = b.y - a.y;
-  if (Math.abs(dy) > Math.abs(dx) * 1.3) return dy > 0 ? 'viết từ trên xuống' : 'viết từ dưới lên';
-  if (Math.abs(dx) > Math.abs(dy) * 1.3) return dx > 0 ? 'viết từ trái sang phải' : 'viết từ phải sang trái';
-  return dy < 0 ? (dx > 0 ? 'đưa bút chéo lên bên phải' : 'đưa bút chéo lên bên trái') : (dx > 0 ? 'đưa bút chéo xuống bên phải' : 'đưa bút chéo xuống bên trái');
-}
+const dirText = s => strokeDir(s.src);
 
 function openLetter(i) {
   LS.i = (i + LETTERS.length) % LETTERS.length;
@@ -168,16 +198,17 @@ function openLetter(i) {
   // Tính sẵn đường nét (đơn vị ô li) và các điểm mẫu dọc theo nét để kiểm tra.
   bsvg.innerHTML = '';
   LS.strokes = l.strokes.map(s => {
-    if (s.dot) return { dot: { x: s.dot[0], y: s.dot[1] }, n: s.n };
+    if (s.dot) return { dot: { x: s.dot[0], y: s.dot[1] }, n: s.n, src: s };
     const d = strokePath(s.p), p = mk('path', { d }, bsvg), len = p.getTotalLength();
     const N = Math.max(4, Math.ceil(len / .04)), pts = [];
     for (let q = 0; q <= N; q++) { const P = p.getPointAtLength(len * q / N); pts.push({ x: P.x, y: P.y }); }
-    return { d, len, pts, step: len / N, n: s.n };
+    return { d, len, pts, step: len / N, n: s.n, src: s };
   });
   setLevel(0, true);
   Voice.stop();
   // Đọc tên chữ rồi tự chạy mẫu một lần (trừ khi bé đã bắt đầu viết).
-  Voice.say(`Chữ ${l.say}. ${l.say}, ${l.word}.`).then(() => {
+  Voice.preload([SAY.intro(l), ...l.strokes.map(SAY.stroke), SAY.name(l), SAY.word(l)]);
+  Voice.say(SAY.intro(l)).then(() => {
     if (LETTERS[LS.i] === l && $('letter').classList.contains('on') && !LS.ink.length && !LS.busy) demo();
   });
 }
@@ -186,7 +217,7 @@ function setLevel(lvl, quiet) {
   LS.lvl = lvl; LS.k = 0; LS.prog = 0; LS.active = false; LS.ink = []; LS.cur = null;
   $('steps').innerHTML = LEVELS.map((L, j) => `<button class="step${j === lvl ? ' cur' : ''}${(DB.L[LETTERS[LS.i].ch] || 0) > j ? ' done' : ''}" data-l="${j}">${(DB.L[LETTERS[LS.i].ch] || 0) > j ? '★' : j + 1} ${L.name}</button>`).join('');
   layoutBoard();
-  if (!quiet) Voice.say(['Bây giờ con tô theo nét nhé.', 'Bây giờ con viết theo các chấm nhé.', 'Bây giờ con tự viết nhé. Bắt đầu từ chấm màu.'][lvl]);
+  if (!quiet) Voice.say(SAY.levels[lvl]);
 }
 $('steps').addEventListener('click', e => { const b = e.target.closest('.step'); if (!b) return; stopDemo(); if (!LS.busy) setLevel(+b.dataset.l); });
 
@@ -354,7 +385,7 @@ function finishLevel() {
   DB.L[l.ch] = Math.max(DB.L[l.ch] || 0, lvl + 1); save();
   SFX.yay(); burst();
   if (lvl === 2) { LS.showModel = true; LS.strokes.forEach((s, j) => setFill(j, 1)); LS.fill.setAttribute('opacity', .35); LS.showModel = false; }
-  const msg = pick(PRAISE);
+  const msg = pick(SAY.praise);
   hint(msg + ' ⭐');
   Voice.stop(); Voice.say(msg);
   if (lvl < 2) { LS.busy = true; setTimeout(() => { LS.busy = false; if ($('letter').classList.contains('on')) setLevel(lvl + 1); }, 1700); return; }
@@ -383,7 +414,7 @@ async function demo() {
   for (let j = 0; j < LS.strokes.length && alive(); j++) {
     const s = LS.strokes[j];
     const lvl = LS.lvl; LS.lvl = 0; marks(j, 0); LS.lvl = lvl;
-    const talk = Voice.say(`Nét ${j + 1}: ${s.n}, ${dirText(s)}.`, .9);
+    const talk = Voice.say(SAY.stroke(s.src, j), .9);
     await wait(500);
     if (!alive()) break;
     LS.marks.innerHTML = '';
@@ -409,15 +440,15 @@ async function demo() {
   if (token === LS.token) {
     const was = alive();
     stopDemo();
-    if (was) Voice.say(LS.lvl === 0 ? 'Con tô theo nhé!' : 'Đến lượt con!');
+    if (was) Voice.say(SAY.yourTurn[LS.lvl === 0 ? 0 : 1]);
   }
 }
 $('demo').onclick = demo;
 $('redo').onclick = () => { stopDemo(); if (!LS.busy) setLevel(LS.lvl, true); };
 $('prevL').onclick = () => { stopDemo(); openLetter(LS.i - 1); };
 $('nextL').onclick = () => { stopDemo(); openLetter(LS.i + 1); };
-$('lt').onclick = () => { const l = LETTERS[LS.i]; Voice.stop(); Voice.say(`Chữ ${l.say}`); };
-$('word').onclick = () => { const l = LETTERS[LS.i]; Voice.stop(); Voice.say(`${l.say}, ${l.word}`); };
+$('lt').onclick = () => { const l = LETTERS[LS.i]; Voice.stop(); Voice.say(SAY.name(l)); };
+$('word').onclick = () => { const l = LETTERS[LS.i]; Voice.stop(); Voice.say(SAY.word(l)); };
 document.querySelectorAll('#letter [data-go]').forEach(b => b.addEventListener('click', stopDemo));
 new ResizeObserver(() => { if ($('letter').classList.contains('on') && !LS.busy) layoutBoard(); }).observe($('board'));
 
@@ -437,7 +468,8 @@ function openSent(i) {
   $('sNum').textContent = `Câu ${SS.i + 1}/${n}`;
   $('sPic').textContent = s.e; $('sMean').textContent = s.m;
   const words = s.t.split(' ');
-  $('chips').innerHTML = `<button class="chip say" data-t="">🔊</button>` + words.map(w => `<button class="chip" data-t="${w.replace(/[.,!?]/g, '')}">${w}</button>`).join('');
+  $('chips').innerHTML = `<button class="chip say" data-t="">🔊</button>` + words.map(w => `<button class="chip" data-t="${SAY.chip(w)}">${w}</button>`).join('');
+  Voice.preload([s.t, s.m, ...words.map(SAY.chip)]);
   layoutPaper();
   readSent();
 }
@@ -523,13 +555,13 @@ function scoreSent() {
 $('doneS').onclick = () => {
   const { cover, neat, score, wrote } = scoreSent();
   if (cover < .12 && !wrote) {
-    Voice.stop(); Voice.say('Con hãy tô theo các chữ màu tím nhạt trước nhé!');
+    Voice.stop(); Voice.say(SAY.sent[4]);
     return modal(0, 'Con tô theo chữ mờ nhé!', 'Dòng có bút chì ✏️ là để tô theo. Dòng có bàn tay ✍️ là để con tự viết.', [['Được ạ', 'go', () => {}]]);
   }
   const stars = score >= .7 && neat >= .7 ? 3 : score >= .45 ? 2 : 1;
   DB.S[SS.i] = Math.max(DB.S[SS.i] || 0, stars); save();
   SFX.yay(); burst();
-  const msg = stars === 3 ? 'Con viết đẹp quá!' : stars === 2 ? 'Con viết tốt lắm!' : neat < .6 ? 'Con tô gọn trong nét chữ hơn nhé!' : 'Con cố gắng lắm! Lần sau tô kín nét hơn nhé.';
+  const msg = SAY.sent[stars === 3 ? 0 : stars === 2 ? 1 : neat < .6 ? 2 : 3];
   Voice.stop(); Voice.say(msg);
   modal(stars, msg, `Tô phủ nét mẫu: ${Math.round(cover * 100)}%, tô gọn trong nét: ${Math.round(neat * 100)}%.${wrote ? ' Con còn tự chép được câu nữa, giỏi quá!' : ' Con thử tự chép câu ở dòng ✍️ nhé.'}`, [
     ['🔁 Viết lại', '', () => { SS.ink = []; redrawPaper(); }],

@@ -17,7 +17,14 @@ Khi bé dùng Apple Pencil, chạm của lòng bàn tay bị bỏ qua (ngón tay
 |---|---|
 | `index.html` | Khung trang + giao diện (CSS) |
 | `app.js` | Logic: màn hình, giọng đọc, kiểm tra nét, vở ô li, chấm sao, lưu tiến độ |
-| `data.js` | **Nét của 29 chữ cái** và **danh sách câu** – thêm câu ở đây |
+| `data.js` | **Nét của 29 chữ cái**, **danh sách câu** và **mọi câu game đọc lên** (`SAY`) |
+| `audio/vi/`, `audio-index.js` | Giọng đọc thu sẵn (Google Cloud Text-to-Speech); câu nào chưa có file thì dùng giọng của máy |
+| `tools/` | `texts.js` lập danh sách câu cần đọc, `gen_audio_google.py` tạo file giọng |
+
+## Giọng đọc
+Cần khoá API Google Cloud Text-to-Speech lưu trong **Network secrets** của môi trường (máy chủ `texttospeech.googleapis.com`, header `X-Goog-Api-Key`). Chạy ở thư mục `be-tap-viet`:
+`node tools/texts.js texts.json` rồi `python3 tools/gen_audio_google.py texts.json` (thêm `--voice <tên giọng>` để đổi giọng, `--force` để tạo lại hết).
+Sửa câu trong `data.js` thì chạy lại hai lệnh trên.
 
 Mẫu chữ: phông [Playwrite VN](https://fonts.google.com/specimen/Playwrite+VN) (mẫu chữ viết tay tiểu học Việt Nam, giấy phép SIL OFL).
 Nét của chữ cái lấy theo đường giữa nét của phông, rồi chia nét, đặt thứ tự và chiều viết theo cách dạy lớp 1.
