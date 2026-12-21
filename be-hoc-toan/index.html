@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bé vui học toán</title>
-<meta name="claude:search" content="Bản demo trò chơi Toán và tư duy logic cho trẻ 5 tuổi, chơi được ngay: đếm quả bỏ giỏ, chợ mini bán bánh đếm xu, hoàn thành chuỗi màu hình con vật âm thanh, và robot đi theo mũi tên. Giao diện như một chiếc máy chơi game đồ chơi màu cam vàng, có giọng đọc tiếng Việt, kéo thả và chạm. Bên dưới là kế hoạch xây dựng: cấp độ từng trò, nguyên tắc thiết kế cho bé và lộ trình 8 tuần.">
+<meta name="claude:search" content="Bản demo trò chơi Toán và tư duy logic cho trẻ 5 tuổi, chơi được ngay: đếm quả bỏ giỏ, chợ mini bán bánh đếm xu, hoàn thành chuỗi màu hình con vật âm thanh, và robot đi theo mũi tên. Giao diện như một chiếc máy chơi game đồ chơi màu cam vàng, có giọng đọc tiếng Việt, kéo thả và chạm.">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#ff7a2f">
@@ -16,7 +16,8 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+body{background:var(--or);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.big{font-family:"Baloo 2",Nunito,system-ui,sans-serif;line-height:1.05;margin:0}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:4px solid #1b6fd1;outline-offset:3px}
@@ -31,7 +32,7 @@ svg{display:block}
 .bar .in{display:flex;align-items:center;gap:10px 12px}
 .bar h1{flex:1;font-size:clamp(22px,3.6vw,32px);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .intro{margin:0 0 16px;font-weight:600;max-width:56ch}
-.top.band{padding-top:clamp(16px,2.4vw,28px)}
+.top.band{padding-top:clamp(16px,2.4vw,28px);min-height:calc(100svh - 68px)}
 .tools{display:flex;gap:10px;flex:none}
 @media(max-width:560px){#hub span,#muteTx{display:none}.bar .pill{padding:6px 8px}.bar .in{gap:8px}}
 .pill{display:flex;align-items:center;gap:8px;background:#fff;color:#2b1d10;border:0;border-radius:99px;padding:6px 16px 6px 8px;min-height:48px;font:800 20px "Baloo 2",sans-serif;box-shadow:0 4px 0 var(--ord)}
@@ -274,7 +275,7 @@ a.pill{text-decoration:none}
   </div>
 </section>
 
-<section class="band plan">
+<section class="band plan" hidden>
   <div class="wrap">
     <h2>Kế hoạch xây dựng</h2>
     <p class="lead">Làm bản web chạy tốt trên máy tính bảng trước: 4 trò, mỗi trò 3 cấp độ, chỉ dẫn hoàn toàn bằng giọng nói. Thử với bé thật ở tuần 7, có bản beta sau khoảng 8 tuần.</p>
@@ -292,7 +293,7 @@ a.pill{text-decoration:none}
   </div>
 </section>
 
-<section class="band road">
+<section class="band road" hidden>
   <div class="wrap">
     <h2>Lộ trình 8 tuần</h2>
     <div class="wk" aria-hidden="true"><span>Tuần 1</span><span>Tuần 2</span><span>Tuần 3</span><span>Tuần 4</span><span>Tuần 5</span><span>Tuần 6</span><span>Tuần 7</span><span>Tuần 8</span></div>
@@ -306,7 +307,7 @@ a.pill{text-decoration:none}
   </div>
 </section>
 
-<section class="band">
+<section class="band" hidden>
   <div class="wrap foot">Demo chỉ có cấp độ 1–2 của mỗi trò; cấp 3, màn phụ huynh và giọng thu âm thuộc bản thật.</div>
 </section>
 
