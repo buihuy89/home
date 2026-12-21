@@ -9,6 +9,7 @@ https://buihuy89.github.io/home/
 | Bé tô màu | https://buihuy89.github.io/home/be-to-mau/ | `be-to-mau/` |
 | Bé học tiếng Trung | https://buihuy89.github.io/home/be-hoc-tieng-trung/ | `be-hoc-tieng-trung/` |
 | Bé tập viết | https://buihuy89.github.io/home/be-tap-viet/ | `be-tap-viet/` |
+| Nhân vật của bé (mê cung 8 bậc, nhặt quà đếm tới 20) | https://buihuy89.github.io/home/nhan-vat-cua-be/ | `nhan-vat-cua-be/` |
 
 ## Thêm một game mới
 1. Tạo thư mục mới, ví dụ `be-hoc-chu/`, đặt `index.html` và `icon-512.png` vào đó. Trong game chỉ dùng đường dẫn tương đối.
@@ -19,7 +20,7 @@ https://buihuy89.github.io/home/
 
 ## Giọng đọc trang chủ
 Khi bé bấm một ô game, trang chủ phát file mp3 trong `audio/` (đặt ở thuộc tính `data-audio` của ô) rồi mới mở game. Nếu mp3 lỗi thì đọc bằng giọng của trình duyệt (`data-say`), nếu cả hai đều không có thì mở game ngay.
-File được tạo bằng Google Cloud Text-to-Speech, giọng `vi-VN-Chirp3-HD-Leda` (nữ), tốc độ 0,95. Khóa API không nằm trong repo.
+File được tạo bằng Google Cloud Text-to-Speech, giọng `vi-VN-Chirp3-HD-Leda` (nữ), tốc độ 0,95. Khóa API không nằm trong repo. Các game Bé tập viết và Nhân vật của bé cũng dùng đúng giọng này (mp3 thu sẵn trong `audio/vi/` của từng game, tạo bằng `tools/gen_audio_google.py` của game đó).
 
 **Thêm câu cho game mới:**
 1. Thêm một dòng vào `LINES` trong `tools/gen_hub_audio.py`, ví dụ `'be-hoc-chu': 'Mình cùng học chữ nhé!'`.
