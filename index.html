@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Sân chơi của bé</title>
+<meta name="claude:search" content="Trang chủ gom các trò chơi học tập cho trẻ nhỏ: Bé vui học toán và Bé tô màu, sau này thêm trò mới. Màn hình như bầu trời xanh có mặt trời và đồi cỏ, các icon game to như màn hình chính của máy tính bảng, bé bấm vào để mở trò chơi. Còn gọi là hub hay launcher trò chơi cho bé.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4fb3f6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sân chơi của bé">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#12324f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:#58a845;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.sky{position:relative;min-height:100%;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(#4fb3f6,#bfe8ff 75%);
+ padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.sun{position:absolute;right:7%;top:6%;width:clamp(70px,11vw,120px);aspect-ratio:1;border-radius:50%;background:#ffd84a;box-shadow:0 0 0 18px #fff3b066,0 0 0 40px #fff3b033}
+.cloud{position:absolute;width:clamp(90px,13vw,150px);height:clamp(28px,4vw,44px);background:#fff;border-radius:40px;opacity:.95}
+.cloud::before,.cloud::after{content:"";position:absolute;border-radius:50%;background:#fff}
+.cloud::before{width:48%;aspect-ratio:1;left:14%;bottom:30%}
+.cloud::after{width:34%;aspect-ratio:1;left:50%;bottom:40%}
+.hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:34%;display:block}
+header{position:relative;z-index:1;text-align:center;margin-top:clamp(8px,4vh,48px)}
+h1{margin:0;font:800 clamp(40px,7vw,68px)/1.05 "Baloo 2",Nunito,sans-serif;color:#fff;-webkit-text-stroke:5px #1d6fb8;paint-order:stroke fill;text-shadow:0 6px 0 #1d6fb8}
+header p{margin:10px 0 0;font:700 clamp(19px,2.6vw,26px)/1.2 "Baloo 2",Nunito,sans-serif;color:#0f4b80}
+.apps{position:relative;z-index:1;flex:1;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:clamp(20px,4vw,48px);padding:clamp(24px,5vh,56px) 0 clamp(80px,14vh,140px)}
+.app{width:clamp(130px,21vw,210px);display:flex;flex-direction:column;align-items:center;gap:12px;text-decoration:none;color:var(--ink);transition:transform .12s}
+.app img{width:100%;aspect-ratio:1;border-radius:24%;display:block;box-shadow:0 8px 0 #0000002a,0 14px 26px #0b3a6633;border:5px solid #fff;background:#fff}
+.app span{background:#fff;border-radius:99px;padding:4px 16px;font:800 clamp(17px,2.2vw,22px)/1.3 "Baloo 2",Nunito,sans-serif;box-shadow:0 4px 0 #0000001f;text-align:center}
+.app:hover{transform:translateY(-4px)}
+.app:active{transform:scale(.95)}
+.app:focus-visible{outline:5px solid #ff7a2f;outline-offset:6px;border-radius:24%}
+.app:nth-child(1) img{animation:float 4s ease-in-out infinite}
+.app:nth-child(2) img{animation:float 4s ease-in-out -1.3s infinite}
+.app:nth-child(3) img{animation:float 4s ease-in-out -2.6s infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.parent{position:relative;background:#58a845;color:#fff;text-align:center;font-size:14px;padding:14px 16px max(18px,env(safe-area-inset-bottom))}
+.parent b{font-weight:700}
+</style>
+</head>
+<body>
+<main class="sky">
+  <div class="sun"></div>
+  <div class="cloud" style="left:8%;top:12%"></div>
+  <div class="cloud" style="left:62%;top:24%;transform:scale(.75)"></div>
+  <svg class="hills" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40C80 0 160 10 230 36S360 30 400 20V120H0z" fill="#9bd47a"/><path d="M0 70C100 40 200 60 280 52S380 60 400 56V120H0z" fill="#6fbf55"/><path d="M0 96C120 84 260 92 400 86V120H0z" fill="#58a845"/></svg>
+
+  <header>
+    <h1>Sân chơi của bé</h1>
+    <p>Hôm nay con muốn chơi gì?</p>
+  </header>
+
+  <!-- Thêm game mới: chép một khối <a class="app"> và đổi đường dẫn, icon, tên. -->
+  <nav class="apps" aria-label="Các trò chơi">
+    <a class="app" href="be-hoc-toan/" data-say="Bé vui học toán"><img src="be-hoc-toan/icon-512.png" alt=""><span>Bé học toán</span></a>
+    <a class="app" href="be-to-mau/" data-say="Bé tô màu"><img src="be-to-mau/icon-512.png" alt=""><span>Bé tô màu</span></a>
+  </nav>
+</main>
+<footer class="parent">
+  <b>Dành cho bố mẹ:</b> mở trang này bằng Safari trên iPad, bấm Chia sẻ → Thêm vào Màn hình chính để bé mở như một app.
+</footer>
+
+<script>
+{
+  // Read the game's name aloud when the child taps it, then open it.
+  const vi = () => (window.speechSynthesis?.getVoices() || []).find(v => /^vi/i.test(v.lang));
+  document.querySelectorAll('.app').forEach(a => a.addEventListener('click', e => {
+    const v = vi();
+    if (!v) return;
+    e.preventDefault();
+    let gone = false;
+    const go = () => { if (!gone) { gone = true; location.href = a.href; } };
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(a.dataset.say);
+      u.lang = 'vi-VN'; u.voice = v; u.rate = .9; u.pitch = 1.1;
+      u.onend = u.onerror = go;
+      speechSynthesis.speak(u);
+    } catch (err) { go(); }
+    setTimeout(go, 2500);
+  }));
+  if (window.speechSynthesis) speechSynthesis.getVoices();
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+}
+</script>
+</body>
+</html>

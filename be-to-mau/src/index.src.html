@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Bé Tô Màu</title>
+<meta name="claude:search" content="Trò chơi tô màu cho trẻ nhỏ chơi trên iPad hoặc máy tính bảng. Bé dùng Apple Pencil hoặc ngón tay để vẽ, tô và đổ màu các hình hoạt hình dễ thương như kỳ lân, nàng tiên cá, mèo, thỏ, khủng long, lâu đài. Có bút cầu vồng, bút lấp lánh, tem dán và chế độ tô không lem ra ngoài nét. Giao diện nhiều màu, nút to; còn gọi là coloring book hay kids drawing game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/*CSS*/
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="home">
+    <a class="ib hub" href="../" aria-label="Về trang chủ">🏠<small>Trang chủ</small></a>
+    <div class="hero">
+      <h1><span style="color:#ff5c8a">B</span><span style="color:#ff9f1c;animation-delay:.15s">é</span> <span style="color:#2ec4b6;animation-delay:.3s">T</span><span style="color:#3b82f6;animation-delay:.45s">ô</span> <span style="color:#a855f7;animation-delay:.6s">M</span><span style="color:#ff5c8a;animation-delay:.75s">à</span><span style="color:#38c76a;animation-delay:.9s">u</span> 🎨</h1>
+      <p>Chọn một bức tranh để tô nhé!</p>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="tip">Dùng Apple Pencil: bé cứ tì tay lên màn hình thoải mái, máy sẽ tự bỏ qua lòng bàn tay. Tranh bé tô được tự động lưu lại trên thiết bị này.</p>
+  </section>
+
+  <section id="studio" hidden>
+    <header id="bar">
+      <button class="ib" id="homeBtn" aria-label="Về trang chủ">🏠</button>
+      <h2 id="title"></h2>
+      <button class="ib" id="fingerBtn" hidden></button>
+      <button class="ib" id="soundBtn" aria-label="Âm thanh">🔊</button>
+      <button class="ib" id="undoBtn" aria-label="Làm lại một bước" disabled>↩️</button>
+      <button class="ib" id="clearBtn" aria-label="Xóa hết">🗑️</button>
+      <button class="ib go" id="doneBtn" aria-label="Xong rồi">✔️<small>Xong!</small></button>
+    </header>
+    <aside id="tools"></aside>
+    <main id="stage">
+      <div id="board">
+        <canvas id="cv"></canvas>
+        <canvas id="ln"></canvas>
+        <div id="loading">Đang chuẩn bị tranh… 🖌️</div>
+      </div>
+    </main>
+    <footer id="pal">
+      <div id="stamps" hidden></div>
+      <div id="colors"></div>
+      <div id="sizes"></div>
+    </footer>
+  </section>
+</div>
+<div id="modal" hidden></div>
+<canvas id="fx"></canvas>
+<script>
+/*ART*/
+</script>
+<script>
+/*APP*/
+</script>
+</body>
+</html>
