@@ -16,5 +16,20 @@ https://buihuy89.github.io/home/
 4. Nếu game có `sw.js` riêng: chỉ xoá cache có tiền tố của chính game (vì các game dùng chung bộ nhớ đệm của tên miền), và thêm thư mục game vào danh sách `own` trong `sw.js` của trang chủ.
 5. Đổi `VERSION` trong `sw.js` (và trong `sw.js` của game nếu có) để máy tải bản mới.
 
+## Giọng đọc trang chủ
+Khi bé bấm một ô game, trang chủ phát file mp3 trong `audio/` (đặt ở thuộc tính `data-audio` của ô) rồi mới mở game. Nếu mp3 lỗi thì đọc bằng giọng của trình duyệt (`data-say`), nếu cả hai đều không có thì mở game ngay.
+File được tạo bằng Google Cloud Text-to-Speech, giọng `vi-VN-Chirp3-HD-Leda` (nữ), tốc độ 0,95. Khóa API không nằm trong repo.
+
+**Thêm câu cho game mới:**
+1. Thêm một dòng vào `LINES` trong `tools/gen_hub_audio.py`, ví dụ `'be-hoc-chu': 'Mình cùng học chữ nhé!'`.
+2. Chạy `GOOGLE_TTS_API_KEY=... python3 tools/gen_hub_audio.py` (chỉ tạo file còn thiếu; thêm `--force` để tạo lại tất cả).
+3. Thêm `data-audio="audio/be-hoc-chu.mp3"` vào ô game trong `index.html`.
+4. Thêm file mp3 vào `FILES` trong `sw.js` và đổi `VERSION`.
+
+### Giọng đọc trong Bé vui học toán
+Lời dẫn của game (đề bài, số đếm, lời khen…) cũng là mp3 giọng `vi-VN-Chirp3-HD-Leda`, nằm trong `be-hoc-toan/audio/`. Bảng "câu → file" nằm ở `be-hoc-toan/audio-index.js`; game tra bảng này, câu nào không có thì ghi cảnh báo "thiếu lời dẫn mp3" ở console và đọc bằng giọng trình duyệt.
+- Khi sửa hoặc thêm câu trong game: cập nhật hàm `sentences()` trong `tools/gen_toan_audio.py` cho khớp, rồi chạy `GOOGLE_TTS_API_KEY=... python3 tools/gen_toan_audio.py` (chỉ tạo câu mới, xoá file không còn dùng; `--list` để xem danh sách câu).
+- Sau đó đổi `VERSION` trong `sw.js` để máy tải bản mới. Service worker của trang chủ tự lưu sẵn các mp3 này để chạy offline.
+
 ## Cài lên iPad
 Mở https://buihuy89.github.io/home/ bằng Safari, bấm **Chia sẻ → Thêm vào Màn hình chính**.

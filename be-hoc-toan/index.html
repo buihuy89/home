@@ -265,7 +265,7 @@ a.pill{text-decoration:none}
 
       </div>
     </div>
-    <p class="note" id="vnote">Giọng đọc trong demo là giọng máy của trình duyệt. Bản thật sẽ dùng giọng người thu âm.</p>
+    <p class="note" id="vnote">Lời dẫn trong demo dùng giọng đọc máy (Google). Bản thật sẽ dùng giọng người thu âm.</p>
   </div>
 </section>
 
@@ -305,6 +305,7 @@ a.pill{text-decoration:none}
   <div class="wrap foot">Demo chỉ có cấp độ 1–2 của mỗi trò; cấp 3, màn phụ huynh và giọng thu âm thuộc bản thật.</div>
 </section>
 
+<script src="audio-index.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -360,7 +361,7 @@ const ROCK=`<svg viewBox="0 0 60 60"><ellipse cx="30" cy="52" rx="24" ry="5" fil
 
 /* ---------------- sound ---------------- */
 let ac;
-function ctx(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}return ac}
+function ctx(){unlockVox();try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}return ac}
 function tone(f,d,type='sine',vol=.18,to,when=0){const a=ctx();if(!a||muted)return;const t=a.currentTime+when,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
 const sfx={
  pop:()=>tone(520,.1,'sine',.2,900),
@@ -373,14 +374,28 @@ const sfx={
 };
 
 /* ---------------- voice ---------------- */
-function pickVoice(){if(!hasSpeech)return;const v=speechSynthesis.getVoices();viVoice=v.find(x=>/^vi/i.test(x.lang))||null;if(v.length&&!viVoice)$('#vnote').textContent='Giọng đọc trong demo là giọng máy của trình duyệt. Máy này chưa có giọng tiếng Việt nên lời dẫn chỉ hiện bằng chữ; bản thật sẽ dùng giọng người thu âm.'}
+function pickVoice(){if(!hasSpeech)return;viVoice=speechSynthesis.getVoices().find(x=>/^vi/i.test(x.lang))||null}
 if(hasSpeech){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const est=t=>400+t.length*75;
+// Lời dẫn: ưu tiên file mp3 thu sẵn (audio-index.js); không có thì đọc bằng giọng trình duyệt.
+// Dùng MỘT thẻ audio dùng chung, mở khoá trong lần chạm đầu tiên, để Safari iPad cho phát tiếp ở các lần sau.
+const vox=new Audio();vox.preload='auto';let voxOk=false,voxFin=null;
+const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=';
+function unlockVox(){if(voxOk)return;voxOk=true;try{vox.src=SILENT;const p=vox.play();if(p&&p.catch)p.catch(()=>{voxOk=false})}catch(e){voxOk=false}}
+function stopVoice(){if(voxFin){const f=voxFin;voxFin=null;f()}try{vox.pause()}catch(e){}if(hasSpeech)speechSynthesis.cancel()}
 // speak returns a promise that settles when the sentence has been read out
-function speak(t){return new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res()}};
- if(muted||!hasSpeech||!viVoice){setTimeout(fin,Math.min(est(t),2500));return}
- try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='vi-VN';u.voice=viVoice;u.rate=.85;u.pitch=1.1;u.onend=u.onerror=fin;speechSynthesis.speak(u);setTimeout(fin,est(t)*1.6+1500)}catch(e){fin()}})}
+function speak(t){return new Promise(res=>{let done=false,timer;const fin=()=>{if(!done){done=true;clearTimeout(timer);if(voxFin===fin)voxFin=null;res()}};
+ if(muted){setTimeout(fin,Math.min(est(t),2500));return}
+ stopVoice();
+ const viaBrowser=()=>{if(done)return;if(!hasSpeech||!viVoice){setTimeout(fin,Math.min(est(t),2500));return}
+  try{const u=new SpeechSynthesisUtterance(t);u.lang='vi-VN';u.voice=viVoice;u.rate=.85;u.pitch=1.1;u.onend=u.onerror=fin;speechSynthesis.speak(u)}catch(e){fin()}};
+ timer=setTimeout(fin,est(t)*1.6+1500);
+ const f=window.TOAN_AUDIO&&window.TOAN_AUDIO[t];
+ if(!f){console.warn('thiếu lời dẫn mp3:',t);viaBrowser();return}
+ voxFin=fin;
+ vox.onended=fin;vox.onerror=()=>{if(voxFin===fin){voxFin=null}viaBrowser()};
+ try{vox.src='audio/'+f;const p=vox.play();if(p&&p.catch)p.catch(()=>{if(voxFin===fin){voxFin=null}viaBrowser()})}catch(e){viaBrowser()}})}
 function say(g,t,talk=true){$(`#${g} .say p`).textContent=t;return talk?speak(t):Promise.resolve()}
 
 /* ---------------- shared ---------------- */
@@ -510,7 +525,7 @@ addEventListener('hashchange',()=>show(location.hash.slice(1),true));
 document.querySelectorAll('.spk').forEach(b=>{b.innerHTML=IC.spk;b.addEventListener('click',()=>{ctx();speakCur(b.closest('.game').id)})});
 
 $('#starIcon').innerHTML=IC.star;$('#muteIcon').innerHTML=IC.spkd;
-$('#mute').addEventListener('click',()=>{muted=!muted;$('#mute').classList.toggle('off',muted);$('#mute').setAttribute('aria-pressed',muted);$('#muteIcon').innerHTML=muted?IC.mutd:IC.spkd;$('#muteTx').textContent=muted?'Tắt':'Tiếng';if(muted&&hasSpeech)speechSynthesis.cancel()});
+$('#mute').addEventListener('click',()=>{muted=!muted;$('#mute').classList.toggle('off',muted);$('#mute').setAttribute('aria-pressed',muted);$('#muteIcon').innerHTML=muted?IC.mutd:IC.spkd;$('#muteTx').textContent=muted?'Tắt':'Tiếng';if(muted)stopVoice()});
 
 /* ---------------- plan cards ---------------- */
 const GC=[

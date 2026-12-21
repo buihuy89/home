@@ -60,9 +60,9 @@ header p{margin:10px 0 0;font:700 clamp(19px,2.6vw,26px)/1.2 "Baloo 2",Nunito,sa
 
   <!-- Thêm game mới: chép một khối <a class="app"> và đổi đường dẫn, icon, tên. -->
   <nav class="apps" aria-label="Các trò chơi">
-    <a class="app" href="be-hoc-toan/" data-say="Bé vui học toán"><img src="be-hoc-toan/icon-512.png" alt=""><span>Bé học toán</span></a>
-    <a class="app" href="be-to-mau/" data-say="Bé tô màu"><img src="be-to-mau/icon-512.png" alt=""><span>Bé tô màu</span></a>
-    <a class="app" href="be-hoc-tieng-trung/" data-say="Bé học tiếng Trung"><img src="be-hoc-tieng-trung/icon-512.png" alt=""><span>Tiếng Trung</span></a>
+    <a class="app" href="be-hoc-toan/" data-audio="audio/be-hoc-toan.mp3" data-say="Bé vui học toán"><img src="be-hoc-toan/icon-512.png" alt=""><span>Bé học toán</span></a>
+    <a class="app" href="be-to-mau/" data-audio="audio/be-to-mau.mp3" data-say="Bé tô màu"><img src="be-to-mau/icon-512.png" alt=""><span>Bé tô màu</span></a>
+    <a class="app" href="be-hoc-tieng-trung/" data-audio="audio/be-hoc-tieng-trung.mp3" data-say="Bé học tiếng Trung"><img src="be-hoc-tieng-trung/icon-512.png" alt=""><span>Tiếng Trung</span></a>
   </nav>
 </main>
 <footer class="parent">
@@ -71,22 +71,36 @@ header p{margin:10px 0 0;font:700 clamp(19px,2.6vw,26px)/1.2 "Baloo 2",Nunito,sa
 
 <script>
 {
-  // Read the game's name aloud when the child taps it, then open it.
+  // Khi bé bấm một ô: phát lời dẫn mp3 (data-audio), xong rồi mới mở game.
+  // mp3 lỗi -> đọc bằng giọng của trình duyệt (data-say); không có cả hai -> mở game ngay.
   const vi = () => (window.speechSynthesis?.getVoices() || []).find(v => /^vi/i.test(v.lang));
   document.querySelectorAll('.app').forEach(a => a.addEventListener('click', e => {
-    const v = vi();
-    if (!v) return;
+    if (!a.dataset.audio && !vi()) return;
     e.preventDefault();
-    let gone = false;
-    const go = () => { if (!gone) { gone = true; location.href = a.href; } };
+    if (a.dataset.opening) return;
+    a.dataset.opening = '1';
+    let gone = false, timer;
+    const go = () => { if (!gone) { gone = true; clearTimeout(timer); location.href = a.href; } };
+    timer = setTimeout(go, 3000);
+    const fallback = () => {
+      const v = vi();
+      if (!v) return go();
+      try {
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(a.dataset.say);
+        u.lang = 'vi-VN'; u.voice = v; u.rate = .9; u.pitch = 1.1;
+        u.onend = u.onerror = go;
+        speechSynthesis.speak(u);
+      } catch (err) { go(); }
+    };
+    if (!a.dataset.audio) return fallback();
     try {
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(a.dataset.say);
-      u.lang = 'vi-VN'; u.voice = v; u.rate = .9; u.pitch = 1.1;
-      u.onend = u.onerror = go;
-      speechSynthesis.speak(u);
-    } catch (err) { go(); }
-    setTimeout(go, 2500);
+      const au = new Audio(a.dataset.audio);   // play() gọi ngay trong sự kiện click để Safari iPad cho phép
+      au.addEventListener('ended', go);
+      au.addEventListener('error', fallback);
+      const p = au.play();
+      if (p && p.catch) p.catch(fallback);
+    } catch (err) { fallback(); }
   }));
   if (window.speechSynthesis) speechSynthesis.getVoices();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
