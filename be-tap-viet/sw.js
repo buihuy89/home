@@ -1,11 +1,11 @@
 /* Bé tập viết – bộ nhớ đệm để chạy offline. Đổi VERSION khi cập nhật game để máy tải bản mới. */
-const VERSION = 'btv-v1';
+const VERSION = 'btv-v2';
 const FILES = ['./', 'index.html', 'app.js', 'data.js', 'audio-index.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(VERSION);
     await c.addAll(FILES);
-    /* Toàn bộ giọng đọc (≈ 2 MB) lưu sẵn để chạy offline; file nào lỗi thì lưu dần khi nghe. */
+    /* Toàn bộ giọng đọc (≈ 6 MB) lưu sẵn để chạy offline; file nào lỗi thì lưu dần khi nghe. */
     try {
       const src = await (await fetch('audio-index.js', { cache: 'no-cache' })).text();
       const idx = JSON.parse(src.slice(src.indexOf('{'), src.lastIndexOf('}') + 1));

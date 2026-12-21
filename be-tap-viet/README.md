@@ -8,7 +8,7 @@ Trò chơi tập viết chữ tiếng Việt cho bé 5–6 tuổi (chuẩn bị 
   2. **Theo chấm** – chỉ còn đường chấm mờ.
   3. **Tự viết** – chỉ có ô li và chấm bắt đầu.
   Game kiểm tra bé có bắt đầu đúng chỗ, đi đúng chiều và đúng thứ tự nét; chệch ra ngoài thì viết lại nét đó. Nhấc bút giữa chừng thì đặt lại ở chấm để viết tiếp.
-- **Viết câu** – vở ô li (chữ cỡ nhỏ: chữ thường cao 1 li, mỗi dòng 4 li): dòng 👀 chữ mẫu, 2 dòng ✏️ tô theo chữ mờ, 2 dòng ✍️ tự chép. Nghe đọc câu, giải nghĩa, chạm từng từ để nghe. Bấm “Con viết xong rồi” để được sao (tính theo phần chữ mờ đã tô và độ gọn trong nét).
+- **Viết câu** – 116 câu chia 7 chủ đề (Gia đình, Trường lớp, Con vật, Cây cối và thiên nhiên, Thời tiết và mùa, Ăn uống và đồ vật, Việc hằng ngày), trong mỗi chủ đề xếp từ ngắn đến dài; màn hình chọn câu hiện số sao đã đạt. Vở ô li (chữ cỡ nhỏ: chữ thường cao 1 li, mỗi dòng 4 li): dòng 👀 chữ mẫu, 2 dòng ✏️ tô theo chữ mờ, 2 dòng ✍️ tự chép. Nghe đọc câu, giải nghĩa, chạm từng từ để nghe. Bấm “Con viết xong rồi” để được sao (tính theo phần chữ mờ đã tô và độ gọn trong nét).
 
 Khi bé dùng Apple Pencil, chạm của lòng bàn tay bị bỏ qua (ngón tay dùng lại được sau khi bút rời màn hình 3 giây).
 
@@ -31,13 +31,13 @@ Mẫu chữ: phông [Playwrite VN](https://fonts.google.com/specimen/Playwrite+V
 Nét của chữ cái lấy theo đường giữa nét của phông, rồi chia nét, đặt thứ tự và chiều viết theo cách dạy lớp 1.
 
 ## Thêm câu
-Trong `data.js`, thêm một dòng vào `SENTENCES`: `{ t: 'Câu viết.', m: 'Giải nghĩa cho bé.', e: '🐱🐭' }`. Câu nên ngắn (tối đa khoảng 6 tiếng).
+Trong `data.js`, thêm một dòng vào đúng chủ đề trong `SENT_GROUPS`: `['Câu viết.', 'Giải nghĩa cho bé.', '🐱🐭']` (câu, lời giải nghĩa, hình). Câu nên ngắn (tối đa khoảng 8 tiếng). Rồi chạy lại hai lệnh tạo giọng ở trên và đổi `VERSION` trong `sw.js`. Sao của bé lưu theo nội dung câu nên thêm hoặc sắp lại câu không làm lệch.
 
 ## Kế hoạch
-- [x] **Demo**: 29 chữ thường, 3 bậc tô/viết, 10 câu, giọng Google thu sẵn (vi-VN-Chirp3-HD-Leda).
+- [x] **Demo**: 29 chữ thường, 3 bậc tô/viết, 10 câu (nay đã mở rộng lên 116 câu), giọng Google thu sẵn (vi-VN-Chirp3-HD-Leda).
 - [x] **Bản 1 (phần đã xong)**: âm thanh thu sẵn; chạy offline (`sw.js`, `manifest`, icon); có trên trang chủ.
 - [ ] **Bản 1 (còn lại)**: hình Twemoji; góc bố mẹ (bật/tắt giọng, chỉ dùng bút, xem tiến độ).
-- [ ] **Mở rộng**: dấu thanh (sắc, huyền, hỏi, ngã, nặng); chữ số 0–9; ghép tiếng có nối nét (ba, bà, bé…); chữ hoa; khoảng 40 câu theo chủ đề, dài dần.
+- [ ] **Mở rộng**: dấu thanh (sắc, huyền, hỏi, ngã, nặng); chữ số 0–9; ghép tiếng có nối nét (ba, bà, bé…); chữ hoa; thêm câu cho mỗi chủ đề.
 - [ ] **Động lực**: sticker sưu tầm, chuỗi ngày tập, bảng vàng.
 
 Tiến độ lưu trong trình duyệt của máy đó (`localStorage`, khoá `btv1`).

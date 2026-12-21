@@ -11,6 +11,9 @@ const COLORS = ['#ff7a2f', '#2f9bff', '#22b573', '#e84393'];
 /* ---------------- Lưu tiến độ (trong trình duyệt của máy này) ---------------- */
 const DB = { L: {}, S: {} };
 try { const s = JSON.parse(localStorage.getItem('btv1') || '{}'); Object.assign(DB.L, s.L); Object.assign(DB.S, s.S); } catch (e) {}
+// Sao của câu lưu theo nội dung câu (thêm câu mới không làm lệch). Bản cũ lưu theo số thứ tự 0–9: đổi sang theo câu.
+['Bé đi học.', 'Mẹ bế bé.', 'Bà kể chuyện.', 'Bố đi xe máy.', 'Em yêu bố mẹ.', 'Mèo bắt chuột.', 'Gà trống gáy ò ó o.', 'Ông trồng cây.', 'Trời mưa to.', 'Cô dạy em tập viết.']
+  .forEach((t, k) => { if (DB.S[k] != null) { DB.S[t] = Math.max(DB.S[t] || 0, DB.S[k]); delete DB.S[k]; } });
 const save = () => { try { localStorage.setItem('btv1', JSON.stringify(DB)); } catch (e) {} };
 
 /* ---------------- Âm thanh ---------------- */
@@ -145,6 +148,7 @@ function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
   Voice.stop();
   if (id === 'abc') renderTiles();
+  if (id === 'sents') renderSents();
   if (id === 'sent') openSent(SS.i);
 }
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => show(b.dataset.go)));
@@ -461,11 +465,28 @@ const ROWS = 5, TOP = .6, LEFT = 3, base = r => TOP + 4 * r + 3;
 $('colors').innerHTML = INKS.map((c, i) => `<button class="sw${i ? '' : ' on'}" data-c="${c}" style="background:${c}" aria-label="Màu bút"></button>`).join('');
 $('colors').addEventListener('click', e => { const b = e.target.closest('.sw'); if (!b) return; SS.color = b.dataset.c; $('colors').querySelectorAll('.sw').forEach(x => x.classList.toggle('on', x === b)); });
 
+/* Chọn câu: các chủ đề, mỗi câu một ô có số sao đã đạt. */
+function renderSents() {
+  let k = 0;
+  $('slist').innerHTML = SENT_GROUPS.map(([name, emoji, items]) => {
+    const cells = items.map(([t]) => {
+      const i = k++, st = DB.S[t] || 0;
+      return `<button class="sc${i === SS.i ? ' cur' : ''}" data-i="${i}" aria-label="Câu ${i + 1}: ${t}"><span class="n">Câu ${i + 1}</span><span class="hw">${t}</span><span class="st">${'<i>★</i>'.repeat(st)}${'★'.repeat(3 - st)}</span></button>`;
+    }).join('');
+    const done = items.filter(([t]) => DB.S[t]).length;
+    return `<div class="sg"><span class="gi">${emoji}</span>${name}<small>${done}/${items.length} câu</small></div><div class="sgrid">${cells}</div>`;
+  }).join('');
+  const cur = $('slist').querySelector('.cur');
+  if (cur) cur.scrollIntoView({ block: 'center' });
+}
+$('slist').addEventListener('click', e => { const c = e.target.closest('.sc'); if (!c) return; SS.i = +c.dataset.i; show('sent'); });
+
 function openSent(i) {
   const n = SENTENCES.length;
   SS.i = (i + n) % n; SS.ink = []; SS.cur = null;
   const s = SENTENCES[SS.i];
-  $('sNum').textContent = `Câu ${SS.i + 1}/${n}`;
+  const gi = SENT_GROUPS[s.g], first = SENTENCES.findIndex(x => x.g === s.g);
+  $('sNum').textContent = `${gi[0]} · ${SS.i - first + 1}/${gi[2].length}`;
   $('sPic').textContent = s.e; $('sMean').textContent = s.m;
   const words = s.t.split(' ');
   $('chips').innerHTML = `<button class="chip say" data-t="">🔊</button>` + words.map(w => `<button class="chip" data-t="${SAY.chip(w)}">${w}</button>`).join('');
@@ -559,7 +580,7 @@ $('doneS').onclick = () => {
     return modal(0, 'Con tô theo chữ mờ nhé!', 'Dòng có bút chì ✏️ là để tô theo. Dòng có bàn tay ✍️ là để con tự viết.', [['Được ạ', 'go', () => {}]]);
   }
   const stars = score >= .7 && neat >= .7 ? 3 : score >= .45 ? 2 : 1;
-  DB.S[SS.i] = Math.max(DB.S[SS.i] || 0, stars); save();
+  const key = SENTENCES[SS.i].t; DB.S[key] = Math.max(DB.S[key] || 0, stars); save();
   SFX.yay(); burst();
   const msg = SAY.sent[stars === 3 ? 0 : stars === 2 ? 1 : neat < .6 ? 2 : 3];
   Voice.stop(); Voice.say(msg);

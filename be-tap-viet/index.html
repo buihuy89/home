@@ -73,6 +73,23 @@ button:focus-visible{outline:4px solid var(--orange);outline-offset:3px}
 .pulse{animation:pulse 1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes pulse{50%{transform:scale(1.25)}}
 
+/* Chọn câu */
+#sents{background:#ffe9a8}
+#sents .title{color:var(--ink);text-shadow:none}
+.slist{flex:1;overflow:auto;padding:4px 4px 24px;-webkit-overflow-scrolling:touch}
+.sg{margin:10px 0 4px;display:flex;align-items:center;gap:10px;font:800 clamp(20px,2.6vw,26px)/1.2 "Baloo 2",Nunito,sans-serif;color:var(--ink)}
+.sg .gi{font-size:1.3em}
+.sg small{font:800 16px/1 "Baloo 2",sans-serif;color:#9a7a00;background:#fff8;border-radius:99px;padding:5px 12px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(230px,30vw,340px),1fr));gap:12px}
+.sc{background:var(--paper);border-radius:20px;box-shadow:0 4px 0 #0002;padding:10px 14px 8px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:2px;min-height:100px;position:relative;overflow:hidden}
+.sc::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 27px,#cfc6f255 27px 28px);pointer-events:none}
+.sc:active{transform:translateY(3px);box-shadow:0 1px 0 #0002}
+.sc .n{font:800 13px/1 "Baloo 2",sans-serif;color:#9a90c8}
+.sc .hw{font:300 clamp(19px,2.1vw,23px)/1.7 "Playwrite VN",cursive;padding-top:4px;color:var(--violet-d);position:relative}
+.sc .st{font-size:14px;letter-spacing:1px;color:#d9d3f3;position:relative}
+.sc .st i{font-style:normal;color:#ffb800}
+.sc.cur{box-shadow:0 0 0 4px var(--orange),0 4px 0 #0002}
+
 /* Viết câu */
 #sent{background:#ffe9a8}
 #sent .title{color:var(--ink);text-shadow:none}
@@ -110,7 +127,7 @@ button:focus-visible{outline:4px solid var(--orange);outline-offset:3px}
   <h1>Bé tập viết<small>Cầm bút lên nào, mình cùng viết thật đẹp!</small></h1>
   <div class="cards">
     <button class="big" data-go="abc"><span class="hw">a ă â</span><b>Viết chữ cái</b></button>
-    <button class="big" data-go="sent"><span class="hw s">Bé đi học.</span><b>Viết câu</b></button>
+    <button class="big" data-go="sents"><span class="hw s">Bé đi học.</span><b>Viết câu</b></button>
   </div>
 </section>
 
@@ -137,9 +154,14 @@ button:focus-visible{outline:4px solid var(--orange);outline-offset:3px}
   </div>
 </section>
 
+<section id="sents" class="screen">
+  <div class="top"><button class="round" data-go="home" aria-label="Quay lại">⬅️</button><h2 class="title">Chọn câu để viết</h2></div>
+  <div class="slist" id="slist"></div>
+</section>
+
 <section id="sent" class="screen">
   <div class="top">
-    <button class="round" data-go="home" aria-label="Quay lại">⬅️</button>
+    <button class="round" data-go="sents" aria-label="Quay lại">⬅️</button>
     <h2 class="title" id="sNum"></h2>
     <span class="grow"></span>
     <button class="pill" id="prevS">◀</button>
