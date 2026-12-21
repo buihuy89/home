@@ -32,7 +32,7 @@ svg{display:block}
 .bar .in{display:flex;align-items:center;gap:10px 12px}
 .bar h1{flex:1;font-size:clamp(22px,3.6vw,32px);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .intro{margin:0 0 16px;font-weight:600;max-width:56ch}
-.top.band{padding-top:clamp(16px,2.4vw,28px);min-height:calc(100svh - 68px)}
+.top.band{padding-top:clamp(12px,2vw,20px);min-height:calc(100svh - 68px)}
 .tools{display:flex;gap:10px;flex:none}
 @media(max-width:560px){#hub span,#muteTx{display:none}.bar .pill{padding:6px 8px}.bar .in{gap:8px}}
 .pill{display:flex;align-items:center;gap:8px;background:#fff;color:#2b1d10;border:0;border-radius:99px;padding:6px 16px 6px 8px;min-height:48px;font:800 20px "Baloo 2",sans-serif;box-shadow:0 4px 0 var(--ord)}
@@ -215,7 +215,7 @@ a.pill{text-decoration:none}
 
 <section class="top band">
   <div class="wrap">
-    <p class="intro">Bản demo 4 trò Toán &amp; tư duy logic cho bé 5 tuổi. Bấm thử như bé đang chơi nhé, bật loa để nghe giọng đọc.</p>
+    <p class="intro" hidden>Bản demo 4 trò Toán &amp; tư duy logic cho bé 5 tuổi. Bấm thử như bé đang chơi nhé, bật loa để nghe giọng đọc.</p>
 
     <div class="console">
       <div class="tabs" role="tablist" id="tabs"></div>
@@ -271,7 +271,7 @@ a.pill{text-decoration:none}
 
       </div>
     </div>
-    <p class="note" id="vnote">Lời dẫn trong demo dùng giọng đọc máy (Google). Bản thật sẽ dùng giọng người thu âm.</p>
+    <p class="note" id="vnote" hidden>Lời dẫn trong demo dùng giọng đọc máy (Google). Bản thật sẽ dùng giọng người thu âm.</p>
   </div>
 </section>
 
