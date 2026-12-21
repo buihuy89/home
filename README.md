@@ -5,7 +5,7 @@ https://buihuy89.github.io/home/
 
 | Trò chơi | Đường dẫn | Thư mục |
 |---|---|---|
-| Bé vui học toán | https://buihuy89.github.io/home/be-hoc-toan/ | `be-hoc-toan/` |
+| Bé vui học toán (bản đồ phiêu lưu 6 vùng: đếm quả, chợ mini, chuỗi hình, robot, cân thăng bằng, chia kẹo) | https://buihuy89.github.io/home/be-hoc-toan/ | `be-hoc-toan/` |
 | Bé tô màu | https://buihuy89.github.io/home/be-to-mau/ | `be-to-mau/` |
 | Bé học tiếng Trung | https://buihuy89.github.io/home/be-hoc-tieng-trung/ | `be-hoc-tieng-trung/` |
 | Bé tập viết | https://buihuy89.github.io/home/be-tap-viet/ | `be-tap-viet/` |
@@ -30,8 +30,16 @@ File được tạo bằng Google Cloud Text-to-Speech, giọng `vi-VN-Chirp3-HD
 
 ### Giọng đọc trong Bé vui học toán
 Lời dẫn của game (đề bài, số đếm, lời khen…) cũng là mp3 giọng `vi-VN-Chirp3-HD-Leda`, nằm trong `be-hoc-toan/audio/`. Bảng "câu → file" nằm ở `be-hoc-toan/audio-index.js`; game tra bảng này, câu nào không có thì ghi cảnh báo "thiếu lời dẫn mp3" ở console và đọc bằng giọng trình duyệt.
-- Khi sửa hoặc thêm câu trong game: cập nhật hàm `sentences()` trong `tools/gen_toan_audio.py` cho khớp, rồi chạy `GOOGLE_TTS_API_KEY=... python3 tools/gen_toan_audio.py` (chỉ tạo câu mới, xoá file không còn dùng; `--list` để xem danh sách câu).
-- Sau đó đổi `VERSION` trong `sw.js` để máy tải bản mới. Service worker của trang chủ tự lưu sẵn các mp3 này để chạy offline.
+- Mọi câu game đọc được định nghĩa ở **một nơi**: `be-hoc-toan/lines.js` (đối tượng `L` gồm các câu và hàm tạo câu, kèm hàm `all()` liệt kê mọi câu có thể xuất hiện). `app.js` lấy câu từ đó, còn `tools/gen_toan_audio.py` dùng `node` chạy `all()` để biết cần tạo mp3 nào.
+- Khi sửa hoặc thêm câu: sửa `lines.js` (nhớ để `all()` bao hết các giá trị mà game có thể dùng), rồi chạy `GOOGLE_TTS_API_KEY=... python3 tools/gen_toan_audio.py` (chỉ tạo câu mới, xoá file không còn dùng; `--list` để xem danh sách câu).
+- Sau đó đổi `VERSION` trong `sw.js` để máy tải bản mới. Service worker của trang chủ tự lưu sẵn các mp3 này (≈ 4 MB) để chạy offline.
+
+### Cách Bé vui học toán hoạt động
+- **Tiến độ** lưu ở `localStorage` (khóa `be-hoc-toan-v2`): sao, nhãn dán, bậc và số vòng thắng của từng trò. Trên iPad, ứng dụng thêm vào Màn hình chính có bộ nhớ riêng, tách khỏi Safari.
+- **Tự chỉnh độ khó:** đúng liền 3 vòng không cần gợi ý thì lên bậc; 2 vòng liền phải nhờ máy làm mẫu hoặc sai từ 2 lần thì xuống bậc. Mỗi trò có 4–6 bậc, đề ra ngẫu nhiên theo bậc.
+- **Gợi ý 3 tầng khi sai:** nhắc lại → đáp án sáng lên → máy làm mẫu (vòng đó không tính là "sạch").
+- **Bản đồ:** thắng 3 vòng ở một vùng thì mở vùng kế tiếp. Cứ 3–5 sao thì được một nhãn dán trong album (30 nhãn). Sau 8 vòng có "chặng nghỉ".
+- **Thêm một trò mới:** thêm vào `GL`, `ZN`, `MAXLV` và `START` trong `app.js`, thêm khối `<div class="game" id="gN">` trong `index.html`, thêm câu vào `lines.js`.
 
 ## Cài lên iPad
 Mở https://buihuy89.github.io/home/ bằng Safari, bấm **Chia sẻ → Thêm vào Màn hình chính**.

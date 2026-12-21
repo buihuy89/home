@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bé vui học toán</title>
-<meta name="claude:search" content="Bản demo trò chơi Toán và tư duy logic cho trẻ 5 tuổi, chơi được ngay: đếm quả bỏ giỏ, chợ mini bán bánh đếm xu, hoàn thành chuỗi màu hình con vật âm thanh, và robot đi theo mũi tên. Giao diện như một chiếc máy chơi game đồ chơi màu cam vàng, có giọng đọc tiếng Việt, kéo thả và chạm.">
+<meta name="claude:search" content="Bé vui học toán cho trẻ 5–6 tuổi: bản đồ phiêu lưu với 6 trò chơi (đếm quả, chợ mini, chuỗi hình, robot đi mũi tên, cân thăng bằng, chia kẹo đều), tự tăng độ khó theo bé, lưu tiến độ, sao và nhãn dán sưu tầm, có giọng đọc tiếng Việt.">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#ff7a2f">
@@ -42,18 +42,12 @@ a.pill{text-decoration:none}
 
 
 .console{background:var(--sun);border-radius:36px;padding:clamp(8px,1.4vw,14px);box-shadow:0 10px 0 var(--ord)}
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,1vw,12px);margin-bottom:clamp(8px,1.2vw,12px)}
-.tab{border:0;border-radius:22px;background:#fff3c9;color:#5a3a12;padding:8px 6px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:60px;font:800 clamp(14px,1.9vw,19px) "Baloo 2",sans-serif;box-shadow:0 4px 0 #e0a915;transition:transform .1s}
-.tab svg{width:40px;height:40px;flex:none}
-.tab[aria-selected=true]{background:#fff;color:#2b1d10;box-shadow:0 4px 0 var(--ord),inset 0 0 0 3px var(--or)}
-.tab:active{transform:translateY(3px);box-shadow:0 1px 0 #e0a915}
-@media(max-width:560px){.tab{flex-direction:column;gap:2px;font-size:14px;padding:6px 2px}.tab svg{width:34px;height:34px}}
 
-.stage{position:relative;border-radius:26px;overflow:hidden;background:#d9f3ff;color:#2b1d10;min-height:460px}
-.game{display:none;flex-direction:column;min-height:460px}
+.stage{position:relative;border-radius:26px;overflow:hidden;background:#d9f3ff;color:#2b1d10;min-height:520px}
+.game{display:none;flex-direction:column;min-height:520px}
 .game.on{display:flex}
 .say{display:flex;align-items:center;gap:10px;margin:12px 12px 0;padding:8px 10px 8px 16px;background:#fff;border-radius:22px;box-shadow:0 3px 0 #0001;position:relative;z-index:3}
-.say p{margin:0;flex:1;font:700 clamp(18px,2.4vw,24px)/1.2 "Baloo 2",sans-serif}
+.say p{margin:0;flex:1;font:700 clamp(17px,2.4vw,24px)/1.2 "Baloo 2",sans-serif}
 .spk{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--sky);display:grid;place-items:center;box-shadow:0 3px 0 #1d63a6}
 .spk svg{width:26px;height:26px}
 .note{margin:16px 4px 0;font-size:14px;color:#fff;opacity:.95}
@@ -67,15 +61,17 @@ a.pill{text-decoration:none}
 .hills{position:absolute;inset:auto 0 0 0;height:34%;width:100%}
 .tree{position:absolute;left:1%;bottom:8%;width:min(58%,360px);aspect-ratio:300/320}
 .tree>svg{width:100%;height:100%}
-.fruit{position:absolute;width:clamp(44px,17%,66px);aspect-ratio:1;transform:translate(-50%,-50%);border:0;background:none;padding:0;touch-action:none;filter:drop-shadow(0 3px 0 #0002)}
+.fruit{position:absolute;width:clamp(34px,13%,54px);aspect-ratio:1;transform:translate(-50%,-50%);border:0;background:none;padding:0;touch-action:none;filter:drop-shadow(0 3px 0 #0002)}
 .fruit svg{width:100%;height:100%;pointer-events:none}
 .fruit.drag{transform:none;z-index:60;transition:none}
 .fruit:not(.drag):hover{transform:translate(-50%,-50%) scale(1.08)}
 .basket{position:absolute;right:3%;bottom:5%;width:min(40%,250px);aspect-ratio:220/130}
-.basket svg{position:absolute;inset:0;width:100%;height:100%}
+.basket>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .basket .front{z-index:2}
 .pile{position:absolute;left:12%;right:12%;bottom:58%;display:flex;flex-wrap:wrap-reverse;justify-content:center;z-index:1}
-.pile span{width:clamp(28px,16%,38px);aspect-ratio:1;margin:0 -3px -10px;animation:pop .35s}
+.pile span{width:clamp(26px,15%,36px);aspect-ratio:1;margin:0 -3px -10px;animation:pop .35s;touch-action:manipulation}
+.pile span.tk{cursor:pointer}
+.pile span.out{animation:out .35s forwards}
 .pile span svg{width:100%;height:100%}
 .basket.hot .front{filter:brightness(1.12)}
 .tally{position:absolute;left:0;right:0;bottom:calc(100% + 56px);display:flex;flex-direction:column;align-items:center;gap:4px;z-index:2}
@@ -112,7 +108,7 @@ a.pill{text-decoration:none}
 .pz{flex:1;display:flex;flex-direction:column;justify-content:center;gap:clamp(20px,4vw,36px);padding:18px 12px 14px}
 .rail{position:relative;display:flex;justify-content:center;gap:clamp(4px,1.2vw,12px);padding-bottom:14px}
 .rail::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;border-radius:9px;background:repeating-linear-gradient(90deg,#7b5a3a 0 18px,#a27a52 18px 30px)}
-.tile{flex:none;width:clamp(48px,11vw,84px);height:auto;aspect-ratio:1;border-radius:20px;background:#fff;border:0;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 0 #0002;animation:wave .5s backwards}
+.tile{flex:none;width:clamp(40px,11vw,84px);height:auto;aspect-ratio:1;border-radius:20px;background:#fff;border:0;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 0 #0002;animation:wave .5s backwards}
 .tile svg{width:80%;height:auto;aspect-ratio:1;flex:none;pointer-events:none}
 .tile.q{background:#fff8;border:4px dashed #2b7a63;font:800 clamp(28px,5vw,46px) "Baloo 2",sans-serif;color:#2b7a63;box-shadow:none}
 .tile.ring{outline:5px solid var(--or);outline-offset:2px}
@@ -143,9 +139,14 @@ a.pill{text-decoration:none}
 .prog{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:min(100%,340px);background:#fff;border-radius:18px;padding:10px}
 .prog i{aspect-ratio:1;border-radius:12px;border:3px dashed #b8c6e6;display:grid;place-items:center}
 .prog i.f{border:0;background:#f1f5ff;cursor:pointer}
+.prog i{position:relative}
 .prog i.now{outline:4px solid var(--or)}
+.prog i.sel{outline:4px solid #1b6fd1;background:#dbe8ff}
+.prog i em{position:absolute;right:-2px;bottom:-4px;background:var(--or);color:#fff;border-radius:99px;padding:0 6px;font:800 13px/18px "Baloo 2",sans-serif;font-style:normal}
 .prog i svg{width:78%;height:78%;pointer-events:none}
 .pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:min(100%,340px)}
+.arw.rep{background:#5b6b7d;color:#fff;font:800 clamp(18px,4vw,26px) "Baloo 2",sans-serif;aspect-ratio:auto;min-height:48px}
+.arw.rep.on{background:var(--or)}
 .arw{border:0;border-radius:18px;aspect-ratio:1;display:grid;place-items:center;box-shadow:0 5px 0 #0003}
 .arw svg{width:70%;height:70%}
 .arw:active{transform:translateY(3px);box-shadow:0 2px 0 #0003}
@@ -171,32 +172,125 @@ a.pill{text-decoration:none}
 @keyframes fall{to{transform:translateY(560px) rotate(540deg)}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 
-/* ---------- plan ---------- */
-.plan h2{font-size:clamp(32px,4.6vw,48px);font-weight:800}
-.lead{font-size:clamp(18px,2vw,21px);font-weight:700;max-width:62ch;margin:12px 0 28px}
-.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
-.gc{border-radius:24px;padding:18px;color:#2b1d10}
-.gc h3{font-size:24px;font-weight:800;display:flex;align-items:center;gap:8px}
-.gc h3 svg{width:38px;height:38px;flex:none}
-.gc .sk{margin:8px 0 12px;font-weight:600}
-.gc ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.gc li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:start;background:#fff8;border-radius:12px;padding:8px 10px 8px 8px;font-size:15px;line-height:1.35}
-.gc li b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#2b1d10;color:#fff;font:800 14px Nunito,sans-serif}
-.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 36px;margin-top:40px}
-.rules h3{grid-column:1/-1;font-size:28px;margin-bottom:10px}
-.rules p{margin:0 0 12px;padding-left:18px;border-left:5px solid var(--or)}
-.rules p b{display:block;font-size:17px}
-.road{background:var(--sky);color:#fff}
-.road h2{font-size:clamp(30px,4.4vw,44px);font-weight:800;margin-bottom:22px}
-.wk{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin-bottom:8px;font:700 13px Nunito,sans-serif;opacity:.85}
-.row{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin-bottom:8px}
-.row div{background:#fff;color:#1c3e63;border-radius:14px;padding:10px 12px;font-size:15px;line-height:1.3}
-.row div b{display:block;font:800 18px "Baloo 2",sans-serif;color:#2b1d10}
-.row div.hl{background:var(--sun)}
-@media(max-width:600px){.wk{display:none}.row{display:block}.row div{margin-bottom:0}}
-.tech{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:30px}
-.tech div{border-top:3px solid #fff8;padding-top:10px}
-.tech b{display:block;font:800 19px "Baloo 2",sans-serif}
+
+/* ---------- thanh nhỏ trong mỗi trò ---------- */
+.mapbtn{flex:none;height:48px;border:0;border-radius:99px;background:#fff0d6;color:#2b1d10;display:flex;align-items:center;gap:6px;padding:0 14px 0 8px;font:800 16px "Baloo 2",sans-serif;box-shadow:0 3px 0 #e0a915}
+.mapbtn svg{width:28px;height:28px}
+.lv{flex:none;font:800 13px "Baloo 2",sans-serif;color:#7a4a1a;background:#fff3c9;border-radius:99px;padding:3px 10px;white-space:nowrap}
+@media(max-width:560px){.mapbtn span{display:none}.mapbtn{padding:0 8px}.lv{display:none}}
+@media(max-width:480px){.bar h1{visibility:hidden}}
+.basket.big .pile{z-index:3;left:-2%;right:-2%;bottom:50%}
+.basket.big .pile span{width:clamp(34px,9vw,46px);margin:0 -2px -6px}
+.alb-btn{position:relative}
+.alb-btn svg{width:34px;height:34px}
+.ans{display:flex;justify-content:center;align-items:center;gap:clamp(10px,3vw,24px);padding:10px 12px 18px;min-height:96px}
+.ans button.n{width:clamp(72px,18vw,104px);aspect-ratio:1;border:0;border-radius:26px;font:800 clamp(38px,8vw,56px) "Baloo 2",sans-serif;color:#fff;box-shadow:0 6px 0 #0003}
+.ans button.n:nth-child(1){background:#2f80ed}.ans button.n:nth-child(2){background:#ff7a2f}.ans button.n:nth-child(3){background:#2fb36b}
+.ans button.n:active{transform:translateY(3px)}
+.ans button.n.glow{animation:glow 1s infinite}
+.ans button.ok{border:0;border-radius:24px;min-height:64px;padding:0 34px;display:flex;align-items:center;gap:10px;background:#2fb36b;color:#fff;font:800 clamp(22px,4vw,28px) "Baloo 2",sans-serif;box-shadow:0 6px 0 #1f7f4b}
+.ans button.ok svg{width:30px;height:30px}
+.ans button.ok:active{transform:translateY(3px)}
+.basket.blind .tally{display:none}
+.basket.nodots .dots{display:none}
+.scene .flash{position:absolute;inset:0;pointer-events:none;transition:opacity .4s}
+@keyframes out{to{transform:translateY(-30px) scale(.2);opacity:0}}
+@keyframes sink{to{opacity:0;transform:scale(.3)}}
+
+/* ---------- game 2 bổ sung ---------- */
+.wallet{grid-template-columns:repeat(4,minmax(0,1fr))}
+.coin.hint{animation:glow 1s infinite;border-radius:50%}
+.box span.cn,.tray span.cn{width:36px;cursor:pointer}
+.box span.cn svg,.tray span.cn svg{width:100%;height:100%}
+.box span.cn.note,.tray span.cn.note{width:52px}
+
+/* ---------- game 3 bổ sung ---------- */
+.rail .tile{width:min(84px,calc((100% - (var(--n,6) - 1)*8px)/var(--n,6)));border-radius:18px}
+.rail{padding-inline:6px}
+.rail .tile.q{font-size:clamp(22px,5vw,40px)}
+.tile.odd{cursor:pointer}
+.tile.hint{animation:glow 1s infinite}
+.tile.wrong{outline:5px solid var(--berry);outline-offset:2px}
+
+/* ---------- game 5: cân thăng bằng ---------- */
+#g5{background:linear-gradient(#cfeeff,#fff4dc 70%)}
+.sc5{width:min(100%,520px);margin:0 auto;display:block;overflow:visible;flex:none}
+.sc5 #beam,.sc5 .pan{transition:transform .7s cubic-bezier(.3,1.6,.5,1)}
+.sc5 #beam{transform-origin:200px 70px}
+.sc5 .it{cursor:pointer}
+.sc5.wob #beam{animation:wob .8s}
+@keyframes wob{25%{transform:rotate(-3deg)}60%{transform:rotate(2deg)}}
+.sh5{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:4px 12px 16px}
+.sb{width:clamp(50px,12vw,66px);aspect-ratio:1;border:0;background:#fff;border-radius:16px;padding:4px;box-shadow:0 4px 0 #0002}
+.sb svg{width:100%;height:100%;pointer-events:none}
+.sb:active{transform:translateY(3px)}
+.sb.used{visibility:hidden}
+.sh5 .lbl{width:100%;margin:0 0 2px}
+
+/* ---------- game 6: chia kẹo ---------- */
+#g6{background:#ffe3ee}
+.fr6{display:grid;grid-template-columns:repeat(var(--k,2),minmax(0,1fr));gap:10px;padding:14px 12px 0}
+.fc{background:#fff;border-radius:22px;padding:8px 8px 10px;box-shadow:0 5px 0 #0002;display:flex;flex-direction:column;align-items:center;cursor:pointer;touch-action:manipulation}
+.fc .av{width:min(72%,92px)}
+.fc .av svg{width:100%;height:auto}
+.fc:active{transform:translateY(2px)}
+.fc.bump{animation:bob .4s}
+.plate{width:100%;min-height:70px;border-radius:50%/36%;background:#e8f2ff;box-shadow:inset 0 -6px 0 #0001;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-end;padding:6px 8px;margin-top:6px}
+.cd{width:clamp(34px,9vw,50px);height:clamp(34px,9vw,50px);margin:0 -3px;border:0;background:none;padding:0;animation:pop .35s;touch-action:manipulation}
+.cd svg{width:100%;height:100%;pointer-events:none}
+.plate .cd{cursor:pointer}
+.pw6{padding:14px 12px 4px;text-align:center}
+.pile6{width:min(100%,380px);margin:0 auto;min-height:84px;border-radius:50%/34%;background:#fff;box-shadow:0 8px 0 #d8b0c0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;padding:12px 24px}
+.pile6 .cd{cursor:default;margin:0 -2px}
+
+/* ---------- bản đồ phiêu lưu ---------- */
+#gmap{background:linear-gradient(#8fd6ff 0,#d9f3ff 22%,#cdeebc 50%,#9ed882 100%)}
+.world{position:relative;flex:1;min-height:860px;margin-top:4px}
+.world .road{position:absolute;inset:0;width:100%;height:100%}
+.world .deco{position:absolute;pointer-events:none}
+.zone{position:absolute;transform:translate(-50%,-50%);width:min(46%,200px);display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;padding:0;text-align:center;touch-action:manipulation}
+.zone .ico{position:relative;width:clamp(84px,22vw,116px);aspect-ratio:1;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 6px 0 #0002,0 0 0 7px var(--zc,#ff7a2f);transition:transform .15s}
+.zone .ico svg{width:66%;height:66%}
+.zone:hover .ico,.zone:focus-visible .ico{transform:scale(1.06)}
+.zone:active .ico{transform:scale(.96)}
+.zone b{font:800 clamp(16px,2.4vw,20px)/1.1 "Baloo 2",sans-serif;background:#fff;border-radius:99px;padding:3px 14px;box-shadow:0 3px 0 #0002;color:#2b1d10}
+.zone .pips{display:flex;gap:3px;background:#fffc;border-radius:99px;padding:3px 7px}
+.zone .pips i{width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid #d9501a}
+.zone .pips i.on{background:var(--or)}
+.zone .lk{position:absolute;right:-4px;bottom:-4px;width:38px;height:38px;border-radius:50%;background:#fff;display:none;place-items:center;box-shadow:0 3px 0 #0003}
+.zone .lk svg{width:24px;height:24px}
+.zone.lock .ico{filter:grayscale(1);opacity:.65;box-shadow:0 6px 0 #0002,0 0 0 7px #9aa3ad}
+.zone.lock .lk{display:grid}
+.zone.lock .pips{display:none}
+.zone.shake .ico{animation:shake .45s}
+.zone.new .ico{animation:boing .7s}
+
+/* ---------- album ---------- */
+#galbum{background:#fff0c7}
+.alb{padding:16px 14px 22px;display:grid;gap:14px}
+.alb .meter{background:#fff;border-radius:99px;height:22px;overflow:hidden;box-shadow:inset 0 2px 0 #0002}
+.alb .meter i{display:block;height:100%;background:var(--or);border-radius:99px;transition:width .6s}
+.alb .cap{font:700 17px "Baloo 2",sans-serif;text-align:center;color:#6e5238}
+.alb .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:12px}
+.stk{aspect-ratio:1;border-radius:20px;background:#fff;display:grid;place-items:center;font-size:clamp(34px,8vw,50px);box-shadow:0 5px 0 #0002}
+.stk.no{background:#fff8;box-shadow:none;border:3px dashed #e0c98a}
+.stk.no span{filter:brightness(0);opacity:.12}
+.stk.nu{animation:boing .7s}
+
+/* ---------- thẻ thông báo ---------- */
+.ov{position:absolute;inset:0;background:#2b1d1066;display:grid;place-items:center;z-index:60;padding:16px;animation:fadein .25s}
+.ov .cardx{background:#fff;border-radius:30px;padding:24px 22px 20px;text-align:center;width:min(100%,380px);box-shadow:0 10px 0 #0003;animation:boing .5s}
+.ov .big{font-size:84px;line-height:1.1;margin-bottom:4px}
+.ov .big svg{width:96px;height:96px;margin:0 auto}
+.ov h3{font-size:clamp(28px,6vw,36px);font-weight:800;color:var(--ord)}
+.ov p{margin:6px 0 16px;font:700 18px/1.3 "Baloo 2",sans-serif;color:#6e5238}
+.ov .row2{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.ov .row2 button{border:0;border-radius:18px;min-height:54px;padding:0 22px;font:800 19px "Baloo 2",sans-serif;background:#fff3c9;box-shadow:0 4px 0 #e0a915;color:#2b1d10}
+.ov .row2 button.pri{background:var(--or);color:#fff;box-shadow:0 4px 0 var(--ord)}
+.lvup{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:55}
+.lvup div{background:#fff;border-radius:28px;padding:14px 30px;text-align:center;box-shadow:0 8px 0 #0003;animation:boing .6s}
+.lvup b{display:block;font:800 clamp(34px,7vw,52px)/1 "Baloo 2",sans-serif;color:var(--or)}
+.lvup span{font:800 20px "Baloo 2",sans-serif;color:#6e5238}
 .foot{font-size:14px;color:var(--soft)}
 </style>
 </head>
@@ -207,7 +301,8 @@ a.pill{text-decoration:none}
     <a class="pill" id="hub" href="../" aria-label="Về trang chủ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5L12 4l9 7.5" stroke="#2b1d10" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10v9.5h5v-5h3v5h5V10" fill="#ffcf3f" stroke="#2b1d10" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Trang chủ</span></a>
     <h1>Bé vui học toán</h1>
     <div class="tools">
-      <div class="pill" aria-live="polite"><span id="starIcon"></span><span id="stars">0</span></div>
+      <div class="pill" aria-live="polite" aria-label="Số sao"><span id="starIcon"></span><span id="stars">0</span></div>
+      <a class="pill alb-btn" id="albumBtn" href="#album" aria-label="Album nhãn dán"><span id="albIcon"></span><span id="stkN">0</span></a>
       <button class="pill" id="mute" aria-pressed="false" aria-label="Tắt hoặc bật tiếng"><span id="muteIcon"></span><span id="muteTx">Tiếng</span></button>
     </div>
   </div>
@@ -215,14 +310,16 @@ a.pill{text-decoration:none}
 
 <section class="top band">
   <div class="wrap">
-    <p class="intro" hidden>Bản demo 4 trò Toán &amp; tư duy logic cho bé 5 tuổi. Bấm thử như bé đang chơi nhé, bật loa để nghe giọng đọc.</p>
-
     <div class="console">
-      <div class="tabs" role="tablist" id="tabs"></div>
       <div class="stage" id="stage">
 
-        <div class="game" id="g1" role="tabpanel">
-          <div class="say"><p></p><button class="spk" aria-label="Nghe lại"></button></div>
+        <div class="game" id="gmap" role="region" aria-label="Bản đồ phiêu lưu">
+          <div class="say"></div>
+          <div class="world" id="world"></div>
+        </div>
+
+        <div class="game" id="g1" role="region" aria-label="Đếm quả">
+          <div class="say"></div>
           <div class="scene" id="s1">
             <div class="sun"></div>
             <div class="cloud" style="left:38%;top:12%"></div>
@@ -231,11 +328,12 @@ a.pill{text-decoration:none}
             <div class="tree" id="tree"></div>
             <div class="basket" id="basket"></div>
           </div>
+          <div class="ans" hidden></div>
         </div>
 
-        <div class="game" id="g2" role="tabpanel">
+        <div class="game" id="g2" role="region" aria-label="Chợ mini">
           <svg class="awn" id="awn" viewBox="0 0 400 52" preserveAspectRatio="none" aria-hidden="true"></svg>
-          <div class="say"><p></p><button class="spk" aria-label="Nghe lại"></button></div>
+          <div class="say"></div>
           <div class="mk">
             <div><p class="lbl">Quầy bánh của bé</p><div class="shelf" id="shelf"></div></div>
             <div class="cust"><div class="who" id="who"></div><div class="tray" id="tray"></div></div>
@@ -244,17 +342,16 @@ a.pill{text-decoration:none}
           </div>
         </div>
 
-        <div class="game" id="g3" role="tabpanel">
-          <div class="say"><p></p><button class="spk" aria-label="Nghe lại"></button></div>
+        <div class="game" id="g3" role="region" aria-label="Chuỗi hình">
+          <div class="say"></div>
           <div class="pz">
             <div class="rail" id="seq"></div>
             <div class="choose" id="opts"></div>
-            <div class="steps" id="steps"></div>
           </div>
         </div>
 
-        <div class="game" id="g4" role="tabpanel">
-          <div class="say"><p></p><button class="spk" aria-label="Nghe lại"></button></div>
+        <div class="game" id="g4" role="region" aria-label="Robot đi mũi tên">
+          <div class="say"></div>
           <div class="rb">
             <div class="board" id="board"></div>
             <div class="ctrl">
@@ -269,288 +366,40 @@ a.pill{text-decoration:none}
           </div>
         </div>
 
+        <div class="game" id="g5" role="region" aria-label="Cân thăng bằng">
+          <div class="say"></div>
+          <svg class="sc5" id="sc5" viewBox="-30 0 460 270" role="img" aria-label="Cái cân">
+            <ellipse cx="200" cy="258" rx="92" ry="9" fill="#0002"/>
+            <path d="M184 258l8-186h16l8 186z" fill="#b5773a"/><path d="M200 72l8 186h-16z" fill="#9b6230"/>
+            <rect x="150" y="246" width="100" height="14" rx="7" fill="#8a5528"/>
+            <g id="beam"><rect x="56" y="63" width="288" height="14" rx="7" fill="#d79c5a"/><rect x="56" y="63" width="288" height="5" rx="2.5" fill="#f0c58c"/><circle cx="60" cy="70" r="7" fill="#8a5528"/><circle cx="340" cy="70" r="7" fill="#8a5528"/></g>
+            <g class="pan" id="panL"><path d="M0 0L-76 86M0 0L76 86" stroke="#6e5238" stroke-width="3"/><path d="M-86 86H86Q82 114 0 116Q-82 114 -86 86z" fill="#2f9be0"/><path d="M-86 86H86" stroke="#1d63a6" stroke-width="5" stroke-linecap="round"/><g class="items"></g></g>
+            <g class="pan" id="panR"><path d="M0 0L-76 86M0 0L76 86" stroke="#6e5238" stroke-width="3"/><path d="M-86 86H86Q82 114 0 116Q-82 114 -86 86z" fill="#ff7a2f"/><path d="M-86 86H86" stroke="#d9501a" stroke-width="5" stroke-linecap="round"/><g class="items"></g></g>
+            <circle cx="200" cy="70" r="11" fill="#ffc21a" stroke="#b87a00" stroke-width="3"/>
+          </svg>
+          <div class="sh5" id="sh5"></div>
+        </div>
+
+        <div class="game" id="g6" role="region" aria-label="Chia kẹo đều">
+          <div class="say"></div>
+          <div class="fr6" id="fr6"></div>
+          <div class="pw6"><p class="lbl">Đĩa kẹo của bé</p><div class="pile6" id="pile6"></div></div>
+          <div class="ans" hidden></div>
+        </div>
+
+        <div class="game" id="galbum" role="region" aria-label="Album nhãn dán">
+          <div class="say"></div>
+          <div class="alb" id="alb"></div>
+        </div>
+
       </div>
     </div>
-    <p class="note" id="vnote" hidden>Lời dẫn trong demo dùng giọng đọc máy (Google). Bản thật sẽ dùng giọng người thu âm.</p>
   </div>
 </section>
 
-<section class="band plan" hidden>
-  <div class="wrap">
-    <h2>Kế hoạch xây dựng</h2>
-    <p class="lead">Làm bản web chạy tốt trên máy tính bảng trước: 4 trò, mỗi trò 3 cấp độ, chỉ dẫn hoàn toàn bằng giọng nói. Thử với bé thật ở tuần 7, có bản beta sau khoảng 8 tuần.</p>
-    <div class="games" id="games"></div>
-
-    <div class="rules">
-      <h3>Nguyên tắc cho bé 5 tuổi</h3>
-      <p><b>Không cần biết đọc</b>Mọi chỉ dẫn bằng giọng nói và hình ảnh; luôn có nút loa để nghe lại.</p>
-      <p><b>Không có “thua”</b>Sai thì vật lắc nhẹ và được gợi ý; sai 2 lần thì gợi ý rõ hơn (đáp án sáng lên).</p>
-      <p><b>Dễ chạm</b>Vật to từ 60px, vùng thả rộng, chạm thay cho kéo cũng được để bé nhỏ tay không nản.</p>
-      <p><b>Độ khó tự điều chỉnh</b>Đúng 3 lần liền thì lên cấp, sai nhiều thì lùi cấp, không bắt bé chọn màn.</p>
-      <p><b>Phiên ngắn</b>10–15 phút, phụ huynh đặt hẹn giờ; không quảng cáo, không mua trong ứng dụng.</p>
-      <p><b>Thưởng nhẹ nhàng</b>Sao và nhãn dán sưu tầm; khen bằng lời cụ thể (“Đúng 4 quả rồi!”) thay cho tiếng ồn dồn dập.</p>
-    </div>
-  </div>
-</section>
-
-<section class="band road" hidden>
-  <div class="wrap">
-    <h2>Lộ trình 8 tuần</h2>
-    <div class="wk" aria-hidden="true"><span>Tuần 1</span><span>Tuần 2</span><span>Tuần 3</span><span>Tuần 4</span><span>Tuần 5</span><span>Tuần 6</span><span>Tuần 7</span><span>Tuần 8</span></div>
-    <div id="road"></div>
-    <div class="tech">
-      <div><b>Nền tảng</b>Web (HTML/JS, có thể dùng Phaser), đóng gói bằng Capacitor thành app iPad và Android, chạy không cần mạng.</div>
-      <div><b>Giọng đọc</b>Thu âm giọng người khoảng 150 câu cùng các số 1–20; giọng máy tiếng Việt không đều giữa các thiết bị.</div>
-      <div><b>Màn phụ huynh</b>Có khoá (ví dụ giữ nút 3 giây); xem bé chơi trò nào, đúng bao nhiêu, đặt hẹn giờ.</div>
-      <div><b>Đo để chỉnh</b>Tỉ lệ đúng lần đầu, số lần cần gợi ý, thời gian mỗi vòng, dùng để tự điều chỉnh độ khó.</div>
-    </div>
-  </div>
-</section>
-
-<section class="band" hidden>
-  <div class="wrap foot">Demo chỉ có cấp độ 1–2 của mỗi trò; cấp 3, màn phụ huynh và giọng thu âm thuộc bản thật.</div>
-</section>
-
+<script src="lines.js"></script>
 <script src="audio-index.js"></script>
-<script>
-{
-const $=s=>document.querySelector(s);
-const NUM=['không','một','hai','ba','bốn','năm','sáu','bảy','tám','chín','mười'];
-const S={tab:'dem-qua',stars:0};
-let muted=false,viVoice=null,hasSpeech='speechSynthesis' in window;
-
-/* ---------------- drawings ---------------- */
-const IC={
- star:'<svg viewBox="0 0 40 40"><path d="M20 3l5.2 10.6 11.7 1.7-8.5 8.2 2 11.6L20 29.6 9.6 35.1l2-11.6-8.5-8.2 11.7-1.7z" fill="#ffc21a" stroke="#e08a00" stroke-width="2.5" stroke-linejoin="round"/></svg>',
- spk:'<svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#fff"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>',
- spkd:'<svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#2b1d10"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="#2b1d10" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>',
- mutd:'<svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="#2b1d10"/><path d="M16 9l6 6M22 9l-6 6" stroke="#2b1d10" stroke-width="2.2" stroke-linecap="round"/></svg>',
- play:'<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="#fff"/></svg>',
- back:'<svg viewBox="0 0 24 24"><path d="M10 6l-6 6 6 6M4 12h11a5 5 0 0 1 0 10" stroke="#2b1d10" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -3)"/></svg>',
- redo:'<svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-5M19 3v5h-5" stroke="#2b1d10" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-};
-const FR={cam:{c:'#ff8a1f',d:'#d9620a',n:'cam',shape:'<circle cx="30" cy="33" r="22"/>'},
-          tao:{c:'#ef3b36',d:'#b51f1b',n:'táo',shape:'<path d="M30 17c-7-5-23-3-23 15 0 14 11 26 23 22 12 4 23-8 23-22 0-18-16-20-23-15z"/>'}};
-function fruit(k){const f=FR[k];return `<svg viewBox="0 0 60 60" aria-hidden="true"><g fill="${f.c}">${f.shape}</g><path d="M42 18c9 8 10 26-4 34 11-2 16-11 16-20 0-6-5-12-12-14z" fill="${f.d}" opacity=".6"/><ellipse cx="20" cy="25" rx="6" ry="4" fill="#fff" opacity=".6"/><path d="M30 15V7" stroke="#6b3e1e" stroke-width="3.5" stroke-linecap="round"/><path d="M31 11c5-8 13-8 17-5-4 7-12 8-17 5z" fill="#3aa64a"/></svg>`}
-const TREE=`<svg viewBox="0 0 300 320" aria-hidden="true"><ellipse cx="150" cy="316" rx="80" ry="8" fill="#0002"/><path d="M128 320c7-50 7-90 0-140h44c-7 50-7 90 0 140z" fill="#9a6533"/><path d="M152 180h20c-7 50-7 90 0 140h-18c5-50 5-90-2-140z" fill="#7a4c22"/><circle cx="80" cy="140" r="64" fill="#3f9d4a"/><circle cx="220" cy="140" r="64" fill="#3f9d4a"/><circle cx="150" cy="104" r="96" fill="#4aa953"/><ellipse cx="150" cy="186" rx="118" ry="26" fill="#2f8139"/><circle cx="118" cy="70" r="46" fill="#62bd5f"/><circle cx="196" cy="62" r="34" fill="#62bd5f"/><circle cx="100" cy="56" r="16" fill="#86d47b"/></svg>`;
-const BASKET_BACK=`<svg viewBox="0 0 220 130" aria-hidden="true"><ellipse cx="110" cy="32" rx="100" ry="20" fill="#7a4a22"/><ellipse cx="110" cy="34" rx="90" ry="14" fill="#5a3416"/></svg>`;
-const BASKET_FRONT=`<svg class="front" viewBox="0 0 220 130" aria-hidden="true"><path d="M12 34L32 118Q110 138 188 118L208 34Q110 64 12 34z" fill="#cf8f4e"/><path d="M110 50Q160 50 208 34L188 118Q160 126 120 128z" fill="#b5773a"/><g stroke="#9b6230" stroke-width="3" fill="none" opacity=".8"><path d="M18 58Q110 84 202 58M24 82Q110 106 196 82M30 104Q110 126 190 104"/><path d="M50 46L60 124M80 52L86 128M110 54V130M140 52L134 128M170 46L160 124"/></g><path d="M10 32Q110 66 210 32" stroke="#8a5528" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M30 38Q110 62 190 38" stroke="#e8b47a" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/></svg>`;
-function cake(){return `<svg viewBox="0 0 60 60" aria-hidden="true"><ellipse cx="30" cy="57" rx="16" ry="3" fill="#0002"/><path d="M13 33h34l-5 23H18z" fill="#ff8fb1"/><path d="M30 33v23M22 33l2 23M38 33l-2 23" stroke="#e8628d" stroke-width="2.5"/><path d="M9 35c-4-10 5-16 10-14 0-10 20-13 23-3 8-1 12 9 9 17z" fill="#fff6ea"/><path d="M42 18c8-1 12 9 9 17H33c8-3 11-10 9-17z" fill="#f2dcc4"/><path d="M15 27c4 2 10 1 13-2M28 22c5 2 10 0 12-3" stroke="#ffc0d2" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M32 10c1-4 4-6 7-6" stroke="#4a7a2a" stroke-width="2" fill="none"/><circle cx="31" cy="14" r="6" fill="#e8413c"/><circle cx="29" cy="12" r="2" fill="#fff" opacity=".7"/></svg>`}
-function coin(){return `<svg viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="27" r="21" fill="#d99a10"/><circle cx="25" cy="24" r="21" fill="#ffc93a"/><circle cx="25" cy="24" r="15.5" fill="none" stroke="#e0a015" stroke-width="3"/><text x="25" y="31.5" text-anchor="middle" font-family="'Baloo 2',sans-serif" font-weight="800" font-size="21" fill="#a66d00">1</text><path d="M12 16a15 15 0 0 1 9-7" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/></svg>`}
-const AN={
- gau:{fur:'#a8693a',lite:'#e6b98c',shirt:'#2e8bd8',ears:'<circle cx="40" cy="40" r="19" fill="#a8693a"/><circle cx="120" cy="40" r="19" fill="#a8693a"/><circle cx="40" cy="40" r="9" fill="#e6b98c"/><circle cx="120" cy="40" r="9" fill="#e6b98c"/>'},
- tho:{fur:'#f4efe9',lite:'#ffffff',shirt:'#e8413c',ears:'<ellipse cx="56" cy="26" rx="14" ry="36" fill="#f4efe9"/><ellipse cx="104" cy="26" rx="14" ry="36" fill="#f4efe9"/><ellipse cx="56" cy="28" rx="6" ry="26" fill="#ffb3c4"/><ellipse cx="104" cy="28" rx="6" ry="26" fill="#ffb3c4"/>'},
- meo:{fur:'#ffa94d',lite:'#ffe2bf',shirt:'#2fb36b',ears:'<path d="M34 62L42 16L76 42z" fill="#ffa94d"/><path d="M126 62L118 16L84 42z" fill="#ffa94d"/><path d="M42 48L46 28L62 40z" fill="#ffc6a6"/><path d="M118 48L114 28L98 40z" fill="#ffc6a6"/>'}
-};
-function animal(k,head){const a=AN[k];const body=head?'':`<path d="M28 170c0-42 22-62 52-62s52 20 52 62z" fill="${a.shirt}"/><path d="M80 108c30 0 52 20 52 62h-26c0-34-10-54-26-62z" fill="#0002"/>`;
- const whisk=k==='meo'?'<path d="M50 96l-22-4M50 102l-22 4M110 96l22-4M110 102l22 4" stroke="#7a4a1a" stroke-width="2" stroke-linecap="round"/>':'';
- return `<svg viewBox="${head?'14 0 132 140':'0 0 160 170'}" aria-hidden="true">${body}${a.ears}<circle cx="80" cy="82" r="50" fill="${a.fur}"/><path d="M118 52a50 50 0 0 1-50 78 50 50 0 0 0 62-40c0-14-4-28-12-38z" fill="#0001"/><ellipse cx="80" cy="100" rx="24" ry="17" fill="${a.lite}"/><circle cx="62" cy="78" r="6.5" fill="#2b1d10"/><circle cx="98" cy="78" r="6.5" fill="#2b1d10"/><circle cx="64" cy="76" r="2.2" fill="#fff"/><circle cx="100" cy="76" r="2.2" fill="#fff"/><ellipse cx="80" cy="92" rx="7" ry="5" fill="#2b1d10"/><path d="M71 102q9 8 18 0" stroke="#2b1d10" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="50" cy="96" r="7" fill="#ff7a8a" opacity=".45"/><circle cx="110" cy="96" r="7" fill="#ff7a8a" opacity=".45"/>${whisk}</svg>`}
-const COL={r:['đỏ','#e8413c'],b:['xanh dương','#2f80ed'],y:['vàng','#ffc21a'],g:['xanh lá','#2fb36b']};
-const SHP={o:'tròn',s:'vuông',t:'tam giác',st:'ngôi sao'};
-const ANI={meo:'mèo',ga:'gà con',ca:'cá'};
-const SND={trong:'tùng',chuong:'keng',lac:'xoẹt'};
-function pic(t,k){
- if(t==='color')return `<svg viewBox="0 0 60 60"><circle cx="30" cy="32" r="24" fill="#0002"/><circle cx="30" cy="30" r="24" fill="${COL[k][1]}"/><ellipse cx="22" cy="20" rx="7" ry="4.5" fill="#fff" opacity=".5"/></svg>`;
- if(t==='shape'){const f='#7b4bd1';const d={o:`<circle cx="30" cy="30" r="24" fill="${f}"/>`,s:`<rect x="7" y="7" width="46" height="46" rx="6" fill="${f}"/>`,t:`<path d="M30 5L56 52H4z" fill="${f}" stroke="${f}" stroke-width="4" stroke-linejoin="round"/>`,st:`<path d="M30 3l7.6 15.5 17 2.5-12.3 12 2.9 17L30 42l-15.2 8 2.9-17-12.3-12 17-2.5z" fill="${f}" stroke="${f}" stroke-width="3" stroke-linejoin="round"/>`};return `<svg viewBox="0 0 60 60">${d[k]}</svg>`}
- if(t==='animal'){
-  if(k==='meo')return animal('meo',1);
-  if(k==='ga')return `<svg viewBox="0 0 60 60"><ellipse cx="32" cy="38" rx="20" ry="17" fill="#ffd23a"/><circle cx="24" cy="22" r="13" fill="#ffd23a"/><path d="M36 36c8-4 14 0 14 6-6 2-12 0-14-6z" fill="#f2b705"/><path d="M20 10c2-5 6-5 7 0 2-4 6-3 5 2" fill="#e8413c"/><circle cx="20" cy="20" r="2.6" fill="#2b1d10"/><path d="M10 22l-7 3 7 3z" fill="#ff8a1f"/><path d="M26 55v4M36 55v4" stroke="#ff8a1f" stroke-width="3" stroke-linecap="round"/></svg>`;
-  return `<svg viewBox="0 0 60 60"><path d="M44 30l14-12v24z" fill="#1d63a6"/><ellipse cx="27" cy="30" rx="22" ry="15" fill="#2f9be0"/><path d="M27 15c10 0 18 6 20 15-8-6-20-8-30-4 2-6 5-11 10-11z" fill="#1d7fc2"/><circle cx="16" cy="27" r="3.2" fill="#2b1d10"/><path d="M8 34q4 3 8 0" stroke="#2b1d10" stroke-width="2" fill="none"/><path d="M26 22v16M32 21v18" stroke="#8fd0f5" stroke-width="2" opacity=".7"/></svg>`}
- if(k==='trong')return `<svg viewBox="0 0 60 60"><path d="M8 24v20c0 6 10 10 22 10s22-4 22-10V24z" fill="#e8413c"/><path d="M8 28l10 22M20 30l8 24M40 30l-8 24M52 28l-10 22" stroke="#ffd23a" stroke-width="2.5"/><ellipse cx="30" cy="24" rx="22" ry="9" fill="#fff4e6" stroke="#b51f1b" stroke-width="2.5"/><path d="M36 4l-6 18M50 6l-14 16" stroke="#8a5528" stroke-width="3.5" stroke-linecap="round"/></svg>`;
- if(k==='chuong')return `<svg viewBox="0 0 60 60"><path d="M30 8c-12 0-17 10-17 22v10l-5 7h44l-5-7V30c0-12-5-22-17-22z" fill="#ffc21a"/><path d="M30 8c8 2 12 10 12 22v10l5 7H30z" fill="#e0a015"/><circle cx="30" cy="51" r="5" fill="#b87a00"/><circle cx="30" cy="6" r="3.5" fill="#b87a00"/><path d="M20 24c0-5 3-9 7-10" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/></svg>`;
- return `<svg viewBox="0 0 60 60"><path d="M34 34l16 20" stroke="#8a5528" stroke-width="6" stroke-linecap="round"/><ellipse cx="25" cy="24" rx="17" ry="19" transform="rotate(-40 25 24)" fill="#2fb36b"/><path d="M14 16c6 0 12 6 14 14M10 24c6 0 12 6 14 14" stroke="#ffd23a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="18" cy="12" r="3" fill="#fff" opacity=".6"/></svg>`;
-}
-const ARR={u:['lên',0,'#2f80ed'],r:['sang phải',90,'#ff7a2f'],d:['xuống',180,'#7b4bd1'],l:['sang trái',270,'#2fb36b']};
-function arrow(k,col){return `<svg viewBox="0 0 40 40"><g transform="rotate(${ARR[k][1]} 20 20)"><path d="M20 4L35 20H26V36H14V20H5z" fill="${col||'#fff'}" stroke="${col||'#fff'}" stroke-width="3" stroke-linejoin="round"/></g></svg>`}
-const ROBOT=`<svg viewBox="0 0 60 60" aria-hidden="true"><ellipse cx="30" cy="57" rx="18" ry="3" fill="#0003"/><path d="M30 8V3" stroke="#5b6b7d" stroke-width="2.5"/><circle cx="30" cy="3.5" r="3" fill="#e8413c"/><rect x="10" y="8" width="40" height="28" rx="9" fill="#e9eef5"/><path d="M40 8h1a9 9 0 0 1 9 9v10a9 9 0 0 1-9 9h-1z" fill="#c8d2df"/><rect x="15" y="13" width="30" height="18" rx="6" fill="#26364a"/><circle cx="24" cy="21" r="3" fill="#5ef0ff"/><circle cx="36" cy="21" r="3" fill="#5ef0ff"/><path d="M25 26q5 3 10 0" stroke="#5ef0ff" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="16" y="37" width="28" height="14" rx="5" fill="#ff7a2f"/><circle cx="30" cy="44" r="3" fill="#ffd23a"/><circle cx="18" cy="53" r="4" fill="#3d4b5c"/><circle cx="42" cy="53" r="4" fill="#3d4b5c"/></svg>`;
-const ROCK=`<svg viewBox="0 0 60 60"><ellipse cx="30" cy="52" rx="24" ry="5" fill="#0002"/><path d="M8 48c-2-12 6-26 18-30 10-4 22 2 26 14 2 8 0 14-4 16z" fill="#8c96a3"/><path d="M34 18c10 0 16 8 18 14 2 8 0 14-4 16H30c8-8 10-20 4-30z" fill="#6c7683"/><path d="M16 30c2-5 6-8 10-9" stroke="#c3cad3" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
-
-/* ---------------- sound ---------------- */
-let ac;
-function ctx(){unlockVox();try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}return ac}
-function tone(f,d,type='sine',vol=.18,to,when=0){const a=ctx();if(!a||muted)return;const t=a.currentTime+when,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
-const sfx={
- pop:()=>tone(520,.1,'sine',.2,900),
- ding:()=>{tone(880,.15,'triangle',.18);tone(1320,.3,'triangle',.18,null,.12)},
- oops:()=>tone(320,.25,'triangle',.15,180),
- step:()=>tone(660,.06,'square',.06),
- trong:()=>{tone(160,.35,'sine',.5,45);tone(90,.25,'triangle',.25,40)},
- chuong:()=>{tone(1318,1.1,'sine',.18);tone(2637,.6,'sine',.06);tone(1975,.8,'sine',.05)},
- lac:()=>{const a=ctx();if(!a||muted)return;const n=a.sampleRate*.16,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),h=a.createBiquadFilter(),g=a.createGain();h.type='highpass';h.frequency.value=5000;g.gain.value=.5;s.buffer=b;s.connect(h).connect(g).connect(a.destination);s.start()}
-};
-
-/* ---------------- voice ---------------- */
-function pickVoice(){if(!hasSpeech)return;viVoice=speechSynthesis.getVoices().find(x=>/^vi/i.test(x.lang))||null}
-if(hasSpeech){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const est=t=>400+t.length*75;
-// Lời dẫn: ưu tiên file mp3 thu sẵn (audio-index.js); không có thì đọc bằng giọng trình duyệt.
-// Dùng MỘT thẻ audio dùng chung, mở khoá trong lần chạm đầu tiên, để Safari iPad cho phát tiếp ở các lần sau.
-const vox=new Audio();vox.preload='auto';let voxOk=false,voxFin=null;
-const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=';
-function unlockVox(){if(voxOk)return;voxOk=true;try{vox.src=SILENT;const p=vox.play();if(p&&p.catch)p.catch(()=>{voxOk=false})}catch(e){voxOk=false}}
-function stopVoice(){if(voxFin){const f=voxFin;voxFin=null;f()}try{vox.pause()}catch(e){}if(hasSpeech)speechSynthesis.cancel()}
-// speak returns a promise that settles when the sentence has been read out
-function speak(t){return new Promise(res=>{let done=false,timer;const fin=()=>{if(!done){done=true;clearTimeout(timer);if(voxFin===fin)voxFin=null;res()}};
- if(muted){setTimeout(fin,Math.min(est(t),2500));return}
- stopVoice();
- const viaBrowser=()=>{if(done)return;if(!hasSpeech||!viVoice){setTimeout(fin,Math.min(est(t),2500));return}
-  try{const u=new SpeechSynthesisUtterance(t);u.lang='vi-VN';u.voice=viVoice;u.rate=.85;u.pitch=1.1;u.onend=u.onerror=fin;speechSynthesis.speak(u)}catch(e){fin()}};
- timer=setTimeout(fin,est(t)*1.6+1500);
- const f=window.TOAN_AUDIO&&window.TOAN_AUDIO[t];
- if(!f){console.warn('thiếu lời dẫn mp3:',t);viaBrowser();return}
- voxFin=fin;
- vox.onended=fin;vox.onerror=()=>{if(voxFin===fin){voxFin=null}viaBrowser()};
- try{vox.src='audio/'+f;const p=vox.play();if(p&&p.catch)p.catch(()=>{if(voxFin===fin){voxFin=null}viaBrowser()})}catch(e){viaBrowser()}})}
-function say(g,t,talk=true){$(`#${g} .say p`).textContent=t;return talk?speak(t):Promise.resolve()}
-
-/* ---------------- shared ---------------- */
-function addStar(){S.stars++;$('#stars').textContent=S.stars}
-function yay(){sfx.ding();const st=$('#stage'),y=document.createElement('div');y.className='yay';const cs=['#ff7a2f','#ffc21a','#2f80ed','#2fb36b','#e8413c','#7b4bd1'];y.innerHTML='<b>Giỏi quá!</b>'+Array.from({length:30},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cs[i%6]};animation-delay:${Math.random()*.4}s"></i>`).join('');st.appendChild(y);addStar();setTimeout(()=>y.remove(),1900)}
-// fly a copy of el to target, then call done
-function fly(el,target,size,done){const r=el.getBoundingClientRect(),t=target.getBoundingClientRect(),c=el.cloneNode(true);c.removeAttribute('id');Object.assign(c.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',margin:0,zIndex:70,transform:'none',transition:'all .38s cubic-bezier(.4,1.4,.6,1)',pointerEvents:'none',visibility:'visible'});document.body.appendChild(c);requestAnimationFrame(()=>requestAnimationFrame(()=>{Object.assign(c.style,{left:(t.left+t.width/2-size/2)+'px',top:(t.top+t.height/2-size/2)+'px',width:size+'px',height:size+'px'})}));setTimeout(()=>{c.remove();done()},400)}
-// praise: chime, wait, read praise to the end, then a quiet beat
-async function win(g,t){yay();await wait(700);await say(g,t);await wait(1300)}
-function speakCur(g){if(g==='g3'&&R3[g3.i%R3.length].t==='sound'){if(!g3.lock)playSeq(()=>speak(ASK3.sound))}else return speak($(`#${g} .say p`).textContent)}
-// new round: fade the scene in, pause, then read the new instruction
-async function nextRound(g,fn){const el=$('#'+g);el.classList.remove('swap');void el.offsetWidth;el.classList.add('swap');fn(false);await wait(900);if(el.classList.contains('on'))speakCur(g)}
-const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
-
-/* ---------------- game 1: count fruit ---------------- */
-const g1={round:0,n:0,goal:0,kind:'cam',lock:false};
-const T1=[4,3,5,2,6,4];
-const POS=[[24,30],[44,14],[64,18],[80,36],[34,48],[54,38],[70,54],[18,52],[48,58]];
-$('#tree').innerHTML=TREE+'<div id="fr"></div>';
-$('#basket').innerHTML=BASKET_BACK+'<div class="pile" id="pile"></div>'+BASKET_FRONT+'<div class="tally"><b id="cnt">0</b><div class="dots" id="dots"></div></div>';
-function tally1(){$('#cnt').textContent=g1.n;$('#dots').innerHTML=Array.from({length:g1.goal},(_,i)=>`<i class="${i<g1.n?'on':''}"></i>`).join('')}
-function g1Start(talk){g1.goal=T1[g1.round%T1.length];g1.kind=g1.round%2?'tao':'cam';g1.n=0;g1.lock=false;
- const m=Math.min(9,g1.goal+2+(g1.round%2));
- $('#fr').innerHTML=POS.slice(0,m).map(([x,y])=>`<button class="fruit" style="left:${x}%;top:${y}%" aria-label="Quả ${FR[g1.kind].n}">${fruit(g1.kind)}</button>`).join('');
- $('#pile').innerHTML='';tally1();
- say('g1',`Con bỏ ${g1.goal} quả ${FR[g1.kind].n} vào giỏ nhé!`,talk);
- document.querySelectorAll('#fr .fruit').forEach(drag1)}
-function into1(el){g1.n++;const n=g1.n;fly(el,$('#pile'),34,()=>{const s=document.createElement('span');s.innerHTML=fruit(g1.kind);$('#pile').appendChild(s)});el.remove();sfx.pop();const sp=speak(NUM[n]||String(n));$('#cnt').textContent=n;tally1();
- if(n===g1.goal){g1.lock=true;(async()=>{await sp;await wait(600);await win('g1',`Đúng rồi! ${n} quả ${FR[g1.kind].n}. Con đếm giỏi quá!`);g1.round++;await nextRound('g1',g1Start)})()}}
-function drag1(el){
- el.addEventListener('pointerdown',e=>{if(g1.lock)return;e.preventDefault();ctx();
-  const r=el.getBoundingClientRect(),home=el.getAttribute('style'),ox=e.clientX-r.left,oy=e.clientY-r.top,sx=e.clientX,sy=e.clientY;let moved=false;
-  el.classList.add('drag');Object.assign(el.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px'});
-  const bk=$('#basket');
-  const mv=ev=>{if(Math.hypot(ev.clientX-sx,ev.clientY-sy)>8)moved=true;el.style.left=(ev.clientX-ox)+'px';el.style.top=(ev.clientY-oy)+'px';bk.classList.toggle('hot',hit(ev))};
-  const hit=ev=>{const b=bk.getBoundingClientRect();return ev.clientX>b.left-40&&ev.clientX<b.right+40&&ev.clientY>b.top-80&&ev.clientY<b.bottom+20};
-  const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);bk.classList.remove('hot');
-   if(!g1.lock&&(!moved||hit(ev))){into1(el);return}
-   el.style.transition='left .3s,top .3s';el.style.left=r.left+'px';el.style.top=r.top+'px';
-   setTimeout(()=>{el.classList.remove('drag');el.setAttribute('style',home)},310)};
-  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)})}
-
-/* ---------------- game 2: market ---------------- */
-const CU=[{k:'gau',who:'Bác Gấu',me:'bác',n:3},{k:'tho',who:'Cô Thỏ',me:'cô',n:2},{k:'meo',who:'Bạn Mèo',me:'bạn',n:4},{k:'gau',who:'Bác Gấu',me:'bác',n:5}];
-const g2={i:0,ph:'cake',n:0,lock:false};
-$('#awn').innerHTML=Array.from({length:10},(_,i)=>`<rect x="${i*40}" y="0" width="40" height="34" fill="${i%2?'#fff':'#e8413c'}"/><path d="M${i*40} 34a20 18 0 0 0 40 0z" fill="${i%2?'#fff':'#e8413c'}"/>`).join('')+'<rect width="400" height="6" fill="#b51f1b"/>';
-function g2Start(talk){const c=CU[g2.i%CU.length];g2.ph='cake';g2.n=0;g2.lock=false;
- $('#who').innerHTML=animal(c.k);$('#who').classList.remove('bob');void $('#who').offsetWidth;$('#who').classList.add('bob');
- $('#shelf').innerHTML=Array.from({length:6},()=>`<button class="cake" aria-label="Bánh">${cake()}</button>`).join('');
- $('#tray').innerHTML='';$('#box').innerHTML='';$('#wallet').innerHTML='';$('#wallet').classList.add('idle');$('#wlbl').textContent=`Ví của ${c.who}`;
- say('g2',`${c.who} mua ${c.n} cái bánh. Con đưa bánh cho ${c.me} nhé!`,talk)}
-$('#shelf').addEventListener('click',e=>{const b=e.target.closest('.cake');const c=CU[g2.i%CU.length];if(!b||g2.lock||g2.ph!=='cake'||b.classList.contains('gone'))return;ctx();
- b.classList.add('gone');g2.n++;const n=g2.n;sfx.pop();const sp=speak(NUM[n]);
- fly(b,$('#tray'),34,()=>{const s=document.createElement('span');s.innerHTML=cake();$('#tray').appendChild(s)});
- if(n===c.n){g2.lock=true;sp.then(()=>wait(700)).then(async()=>{sfx.ding();await say('g2',`Đủ ${n} cái bánh rồi!`);await wait(900);g2.ph='coin';g2.n=0;g2.lock=false;sfx.ding();
-  $('#wallet').classList.remove('idle');$('#wallet').innerHTML=Array.from({length:Math.min(8,c.n+3)},()=>`<button class="coin" aria-label="Đồng xu">${coin()}</button>`).join('');
-  say('g2',`Mỗi cái bánh 1 đồng xu. Con lấy đủ ${c.n} đồng xu từ ví của ${c.me} nhé!`)})}});
-$('#wallet').addEventListener('click',e=>{const b=e.target.closest('.coin');const c=CU[g2.i%CU.length];if(!b||g2.lock||g2.ph!=='coin'||b.classList.contains('gone'))return;ctx();
- b.classList.add('gone');g2.n++;const n=g2.n;sfx.pop();const sp=speak(NUM[n]);
- fly(b,$('#box'),34,()=>{const s=document.createElement('span');s.innerHTML=coin();$('#box').appendChild(s)});
- if(n===c.n){g2.lock=true;(async()=>{await sp;await wait(600);await win('g2',`Đủ ${n} đồng xu rồi. ${c.who} cảm ơn con!`);g2.i++;await nextRound('g2',g2Start)})()}});
-
-/* ---------------- game 3: patterns ---------------- */
-const R3=[{t:'color',p:['r','b']},{t:'color',p:['y','y','g']},{t:'shape',p:['o','s']},{t:'shape',p:['o','t','st']},{t:'animal',p:['meo','ga']},{t:'animal',p:['ca','ca','meo']},{t:'sound',p:['trong','chuong']},{t:'sound',p:['trong','trong','lac']}];
-const LV3=[['color','Màu sắc'],['shape','Hình dạng'],['animal','Con vật'],['sound','Âm thanh']];
-const KEYS={color:Object.keys(COL),shape:Object.keys(SHP),animal:Object.keys(ANI),sound:Object.keys(SND)};
-const NAME3=(t,k)=>t==='color'?COL[k][0]:t==='shape'?'hình '+SHP[k]:t==='animal'?ANI[k]:SND[k];
-const ASK3={color:'Tiếp theo là màu gì?',shape:'Tiếp theo là hình gì?',animal:'Tiếp theo là con gì?',sound:'Tiếp theo là tiếng gì?'};
-const g3={i:0,miss:0,lock:false,seq:[],ans:''};
-function g3Start(talk){const R=R3[g3.i%R3.length];g3.miss=0;g3.lock=false;
- g3.seq=Array.from({length:5},(_,i)=>R.p[i%R.p.length]);g3.ans=R.p[5%R.p.length];
- $('#seq').innerHTML=g3.seq.map((k,i)=>`<button class="tile" data-k="${k}" style="animation-delay:${i*.12}s" aria-label="${NAME3(R.t,k)}">${pic(R.t,k)}</button>`).join('')+'<div class="tile q" id="qq">?</div>';
- const others=shuffle(KEYS[R.t].filter(k=>k!==g3.ans)).slice(0,2);
- $('#opts').innerHTML=shuffle([g3.ans,...others]).map(k=>`<button class="tile" data-k="${k}" aria-label="${NAME3(R.t,k)}">${pic(R.t,k)}</button>`).join('');
- const li=LV3.findIndex(l=>l[0]===R.t);
- $('#steps').innerHTML=LV3.map((l,i)=>`<span class="${i===li?'on':i<li?'done':''}">${l[1]}</span>`).join('');
- const words=g3.seq.map(k=>NAME3(R.t,k)).join(', ');
- if(R.t==='sound'){say('g3',`Nghe nhé: ${words}… ${ASK3.sound}`,false);if(talk)playSeq(()=>speak(ASK3.sound))}
- else say('g3',`${words[0].toUpperCase()+words.slice(1)}… ${ASK3[R.t]}`,talk)}
-function playSeq(done){const tiles=[...document.querySelectorAll('#seq .tile:not(.q)')];g3.lock=true;tiles.forEach((t,i)=>setTimeout(()=>{t.classList.add('ring');sfx[t.dataset.k]();setTimeout(()=>t.classList.remove('ring'),450)},i*620));setTimeout(()=>{g3.lock=false;done&&done()},tiles.length*620+500)}
-$('#seq').addEventListener('click',e=>{const t=e.target.closest('.tile:not(.q)');if(!t||g3.lock)return;const R=R3[g3.i%R3.length];ctx();if(R.t==='sound')sfx[t.dataset.k]();else speak(NAME3(R.t,t.dataset.k))});
-$('#opts').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t||g3.lock)return;ctx();const R=R3[g3.i%R3.length],k=t.dataset.k;
- if(R.t==='sound')sfx[k]();
- if(k===g3.ans){g3.lock=true;const q=$('#qq');q.className='tile fill';q.innerHTML=pic(R.t,k);t.style.visibility='hidden';
-  (async()=>{await wait(R.t==='sound'?900:300);await win('g3',`Đúng rồi! Là ${NAME3(R.t,k)}.`);g3.i++;await nextRound('g3',g3Start)})()}
- else{g3.miss++;t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake');setTimeout(()=>sfx.oops(),R.t==='sound'?500:0);
-  if(g3.miss>=2){document.querySelector(`#opts .tile[data-k="${g3.ans}"]`).classList.add('hint');say('g3',R.t==='sound'?'Con nghe lại từ đầu, rồi thử hình đang sáng nhé!':'Con nhìn lại từ đầu nhé, thử hình đang sáng xem!')}
-  else say('g3',R.t==='sound'?'Chưa đúng rồi, con nghe lại nhé!':'Chưa đúng rồi, con nhìn lại nhé!')}});
-
-/* ---------------- game 4: robot ---------------- */
-const L4=[{r:[2,0],a:[2,3],rk:[]},{r:[4,0],a:[1,3],rk:[]},{r:[0,0],a:[4,4],rk:[[0,2],[1,2],[3,1],[3,3]]},{r:[4,0],a:[0,4],rk:[[3,0],[3,1],[1,3],[1,4]]}];
-const MAX=10,g4={lv:0,prog:[],pos:[0,0],run:false};
-const D={u:[-1,0],d:[1,0],l:[0,-1],r:[0,1]};
-$('#pad').innerHTML=['l','u','d','r'].map(k=>`<button class="arw" data-k="${k}" style="background:${ARR[k][2]}" aria-label="${ARR[k][0]}">${arrow(k)}</button>`).join('');
-$('#undo').innerHTML=IC.back+'Xoá';$('#reset').innerHTML=IC.redo+'Lại';$('#run').innerHTML=IC.play+'Chạy';
-function L(){return L4[g4.lv%L4.length]}
-function place(){const b=$('#bot');b.style.left=g4.pos[1]*20+'%';b.style.top=g4.pos[0]*20+'%'}
-function drawProg(cur=-1){$('#prog').innerHTML=Array.from({length:MAX},(_,i)=>{const k=g4.prog[i];return k?`<i class="f${i===cur?' now':''}" data-i="${i}" title="Bấm để bỏ">${arrow(k,ARR[k][2])}</i>`:'<i></i>'}).join('')}
-function g4Start(talk){const l=L();g4.prog=[];g4.run=false;g4.pos=[...l.r];
- $('#board').innerHTML=Array.from({length:25},(_,i)=>{const r=Math.floor(i/5),c=i%5;const rk=l.rk.some(([a,b])=>a===r&&b===c);const ap=l.a[0]===r&&l.a[1]===c;return `<div class="c">${rk?ROCK:ap?fruit('tao'):''}</div>`}).join('')+`<div class="bot" id="bot">${ROBOT}</div>`;
- place();drawProg();
- say('g4',g4.lv%L4.length===0?'Robot muốn ăn táo! Con xếp mũi tên rồi bấm nút Chạy nhé.':g4.lv%L4.length>=2?'Có đá chắn đường! Con tìm đường khác cho robot nhé.':'Con xếp mũi tên để robot tới chỗ quả táo nhé!',talk)}
-$('#pad').addEventListener('click',e=>{const b=e.target.closest('.arw');if(!b||g4.run||g4.prog.length>=MAX)return;ctx();g4.prog.push(b.dataset.k);sfx.step();speak(ARR[b.dataset.k][0]);drawProg()});
-$('#prog').addEventListener('click',e=>{const i=e.target.closest('i.f');if(!i||g4.run)return;g4.prog.splice(+i.dataset.i,1);drawProg()});
-$('#undo').addEventListener('click',()=>{if(g4.run)return;g4.prog.pop();drawProg()});
-$('#reset').addEventListener('click',()=>{if(g4.run)return;g4.prog=[];g4.pos=[...L().r];place();drawProg()});
-$('#run').addEventListener('click',()=>{if(g4.run)return;ctx();const l=L();
- if(!g4.prog.length){say('g4','Con bấm mũi tên trước, rồi mới bấm Chạy nhé!');return}
- g4.run=true;g4.pos=[...l.r];place();let i=0;
- const fail=msg=>{sfx.oops();say('g4',msg).then(()=>wait(400)).then(()=>{g4.pos=[...l.r];place();drawProg();g4.run=false})};
- const tick=()=>{if(i>=g4.prog.length){if(g4.pos[0]===l.a[0]&&g4.pos[1]===l.a[1])return;return fail('Chưa tới quả táo. Con thêm mũi tên nhé!')}
-  drawProg(i);const [dr,dc]=D[g4.prog[i]],nr=g4.pos[0]+dr,nc=g4.pos[1]+dc;
-  if(nr<0||nr>4||nc<0||nc>4||l.rk.some(([a,b])=>a===nr&&b===nc)){const b=$('#bot');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump');return fail('Ối, đụng rồi! Con sửa lại mũi tên nhé.')}
-  g4.pos=[nr,nc];place();sfx.step();i++;
-  if(nr===l.a[0]&&nc===l.a[1]){const used=i;(async()=>{await wait(500);$('#bot').classList.add('win');drawProg();await win('g4',`Robot ăn được táo rồi! Con dùng ${used} mũi tên.`);g4.lv++;await nextRound('g4',g4Start)})();return}
-  setTimeout(tick,450)};
- setTimeout(tick,250)});
-
-/* ---------------- tabs & routing ---------------- */
-const TABS=[['dem-qua','g1','Đếm quả',fruit('cam')],['cho-mini','g2','Chợ mini',cake()],['chuoi-hinh','g3','Chuỗi hình',pic('shape','st')],['robot','g4','Robot',ROBOT]];
-$('#tabs').innerHTML=TABS.map(([h,g,n,ic])=>`<button class="tab" role="tab" id="t-${h}" data-h="${h}" aria-controls="${g}">${ic}<span>${n}</span></button>`).join('');
-$('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;ctx();if(location.hash==='#'+b.dataset.h)show(b.dataset.h,true);else location.hash=b.dataset.h});
-function show(h,talk){const t=TABS.find(x=>x[0]===h)||TABS[0];S.tab=t[0];
- TABS.forEach(([hh,g])=>{$('#'+g).classList.toggle('on',hh===t[0]);$('#t-'+hh).setAttribute('aria-selected',hh===t[0])});
- if(talk)speakCur(t[1])}
-addEventListener('hashchange',()=>show(location.hash.slice(1),true));
-document.querySelectorAll('.spk').forEach(b=>{b.innerHTML=IC.spk;b.addEventListener('click',()=>{ctx();speakCur(b.closest('.game').id)})});
-
-$('#starIcon').innerHTML=IC.star;$('#muteIcon').innerHTML=IC.spkd;
-$('#mute').addEventListener('click',()=>{muted=!muted;$('#mute').classList.toggle('off',muted);$('#mute').setAttribute('aria-pressed',muted);$('#muteIcon').innerHTML=muted?IC.mutd:IC.spkd;$('#muteTx').textContent=muted?'Tắt':'Tiếng';if(muted)stopVoice()});
-
-/* ---------------- plan cards ---------------- */
-const GC=[
- ['#ffe1c2',fruit('cam'),'Đếm quả bỏ giỏ','Đếm tương ứng 1–1, hiểu “số cuối cùng là tổng”, biết dừng đúng số.',['Đếm 1–5, game tự dừng khi đủ (như demo).','Đếm 1–10, bé tự bấm “Xong rồi” để học cách dừng.','“Lấy bớt ra” và “thêm cho đủ”: nền móng của cộng trừ.']],
- ['#ffd6e0',cake(),'Chợ mini','Đếm và ghép 1–1 (bánh với xu), đóng vai, nói câu giao tiếp.',['1 bánh = 1 xu, khách đông dần (như demo).','2 xu một bánh: đếm theo nhóm 2.','Có xu 1 và xu 2: gộp số, trả lại tiền đơn giản.']],
- ['#cdeee2',pic('shape','st'),'Hoàn thành chuỗi','Nhận ra quy luật lặp và dự đoán phần tiếp theo.',['Kiểu AB, AAB với màu sắc và hình dạng.','Kiểu ABC với con vật và âm thanh (như demo).','Quy luật 2 thuộc tính (màu + hình); bé tự tạo chuỗi cho bạn đoán.']],
- ['#dbe5ff',ROBOT,'Robot đi mũi tên','Tư duy tuần tự, phân biệt trái/phải, tìm và sửa lỗi.',['Đường thẳng, 1–3 mũi tên.','Có rẽ và đá chắn đường (như demo).','Khối “lặp lại 3 lần”, thử tìm đường ngắn nhất.']]
-];
-$('#games').innerHTML=GC.map(([bg,ic,n,sk,lv])=>`<div class="gc" style="background:${bg}"><h3>${ic}${n}</h3><p class="sk">${sk}</p><ol>${lv.map((x,i)=>`<li><b>${i+1}</b><span>${x}</span></li>`).join('')}</ol></div>`).join('');
-const RD=[[1,2,'Thiết kế','Nhân vật, màn hình, kịch bản lời dẫn; thu âm giọng.'],[3,2,'Đếm quả + Chợ mini','Đủ 3 cấp độ, kéo thả và chạm.'],[5,2,'Chuỗi + Robot','Thêm màn phụ huynh và lưu tiến độ.'],[7,1,'Thử với bé','5–8 bé, quan sát chỗ bé bí.',1],[8,1,'Beta','Sửa và đóng gói app.']];
-$('#road').innerHTML=RD.map(([s,w,n,d,h])=>`<div class="row"><div class="${h?'hl':''}" style="grid-column:${s} / span ${w}"><b>${n}</b>${d}</div></div>`).join('');
-
-/* ---------------- boot ---------------- */
-function start(d){if(d&&d.stars){S.stars=d.stars;$('#stars').textContent=S.stars}
- g1Start(false);g2Start(false);g3Start(false);g4Start(false);
- show((location.hash||'#'+(d&&d.tab||'dem-qua')).slice(1),false)}
-window.claude?.hot?.snapshot?.(()=>({tab:S.tab,stars:S.stars}));
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-}
-</script>
+<script src="art.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
