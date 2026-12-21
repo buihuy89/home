@@ -353,6 +353,7 @@
     $('#clearBtn').onclick = () => modal('🗑️', 'Xóa hết tranh?', 'Bé muốn tô lại từ đầu phải không?', [['Thôi', ''], ['Xóa hết', 'pri', clearAll]]);
     $('#doneBtn').onclick = finish;
     $('#homeBtn').onclick = goHome;
+    { const hm = $('#home'); hm.addEventListener('scroll', () => hm.classList.toggle('scrolled', hm.scrollTop > 60), { passive: true }); }
     $('#soundBtn').onclick = () => { state.sound = !state.sound; syncUI(); if (state.sound) sfx.pick(); };
     $('#fingerBtn').onclick = () => { state.allowFinger = !state.allowFinger; syncUI(); };
   }

@@ -1,5 +1,5 @@
 /* Bé Tô Màu – offline cache. Đổi VERSION khi cập nhật game để máy tải bản mới. */
-const VERSION = 'bbm-v3';
+const VERSION = 'bbm-v4';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

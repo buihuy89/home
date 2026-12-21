@@ -26,15 +26,19 @@ svg{display:block}
 
 /* ---------- top ---------- */
 .top{background:var(--or);color:#fff;padding-bottom:clamp(28px,5vw,64px)}
-.head{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
-.head h1{font-size:clamp(36px,6vw,52px);font-weight:800}
-.head p{margin:6px 0 0;font-weight:600;max-width:56ch}
-.tools{display:flex;gap:10px}
+/* Thanh trên cùng dính khi cuộn: luôn có nút Trang chủ, sao và tiếng */
+.bar{position:sticky;top:0;z-index:40;background:var(--or);color:#fff;box-shadow:0 3px 0 var(--ord);padding:max(10px,env(safe-area-inset-top)) max(5vw,16px) 10px}
+.bar .in{display:flex;align-items:center;gap:10px 12px}
+.bar h1{flex:1;font-size:clamp(22px,3.6vw,32px);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.intro{margin:0 0 16px;font-weight:600;max-width:56ch}
+.top.band{padding-top:clamp(16px,2.4vw,28px)}
+.tools{display:flex;gap:10px;flex:none}
+@media(max-width:560px){#hub span,#muteTx{display:none}.bar .pill{padding:6px 8px}.bar .in{gap:8px}}
 .pill{display:flex;align-items:center;gap:8px;background:#fff;color:#2b1d10;border:0;border-radius:99px;padding:6px 16px 6px 8px;min-height:48px;font:800 20px "Baloo 2",sans-serif;box-shadow:0 4px 0 var(--ord)}
 .pill svg{width:34px;height:34px}
 .pill.off{opacity:.65}
 a.pill{text-decoration:none}
-.tools{flex-wrap:wrap}
+
 
 .console{background:var(--sun);border-radius:36px;padding:clamp(8px,1.4vw,14px);box-shadow:0 10px 0 var(--ord)}
 .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,1vw,12px);margin-bottom:clamp(8px,1.2vw,12px)}
@@ -197,19 +201,20 @@ a.pill{text-decoration:none}
 </head>
 <body>
 
+<header class="bar">
+  <div class="wrap in">
+    <a class="pill" id="hub" href="../" aria-label="Về trang chủ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5L12 4l9 7.5" stroke="#2b1d10" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10v9.5h5v-5h3v5h5V10" fill="#ffcf3f" stroke="#2b1d10" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Trang chủ</span></a>
+    <h1>Bé vui học toán</h1>
+    <div class="tools">
+      <div class="pill" aria-live="polite"><span id="starIcon"></span><span id="stars">0</span></div>
+      <button class="pill" id="mute" aria-pressed="false" aria-label="Tắt hoặc bật tiếng"><span id="muteIcon"></span><span id="muteTx">Tiếng</span></button>
+    </div>
+  </div>
+</header>
+
 <section class="top band">
   <div class="wrap">
-    <div class="head">
-      <div>
-        <h1>Bé vui học toán</h1>
-        <p>Bản demo 4 trò Toán &amp; tư duy logic cho bé 5 tuổi. Bấm thử như bé đang chơi nhé, bật loa để nghe giọng đọc.</p>
-      </div>
-      <div class="tools">
-        <a class="pill" id="hub" href="../" aria-label="Về trang chủ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5L12 4l9 7.5" stroke="#2b1d10" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 10v9.5h5v-5h3v5h5V10" fill="#ffcf3f" stroke="#2b1d10" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Trang chủ</span></a>
-        <div class="pill" aria-live="polite"><span id="starIcon"></span><span id="stars">0</span></div>
-        <button class="pill" id="mute" aria-pressed="false" aria-label="Tắt hoặc bật tiếng"><span id="muteIcon"></span><span id="muteTx">Tiếng</span></button>
-      </div>
-    </div>
+    <p class="intro">Bản demo 4 trò Toán &amp; tư duy logic cho bé 5 tuổi. Bấm thử như bé đang chơi nhé, bật loa để nghe giọng đọc.</p>
 
     <div class="console">
       <div class="tabs" role="tablist" id="tabs"></div>

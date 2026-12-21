@@ -384,16 +384,19 @@ function vHome() {
   return `<div class="wrap">
   <header class="top">
     <a class="ibtn hub" href="../" aria-label="Về Sân chơi của bé">${ICON.house}</a>
+    <span class="pill">${star(true)} ${totalStars()}<span class="hs"> sao</span></span>
+    <span class="sp"></span>
+    <button class="btn blue" data-act="review">${ICON.refresh} Ôn lại${due ? ` <span class="badge">${due}</span>` : ''}</button>
+    <button class="ibtn" data-act="settings" aria-label="Góc bố mẹ – cài đặt">${ICON.gear}</button>
+  </header>
+  <div class="top herorow">
     <button class="mascot" data-act="hello" aria-label="Gấu trúc chào bé">${PANDA}</button>
     <div class="hello"><div class="hi"><span class="zh">你好！</span><span class="mut" style="font-weight:800;font-size:18px">Nǐ hǎo! Chào bé!</span></div>
       <div class="mut">Hôm nay mình học chủ đề nào nhỉ?</div></div>
     <div class="stats">
-      <span class="pill">${star(true)} ${totalStars()} sao</span>
       <span class="pill">Đã học <b class="g">${learnedIds().length}</b> từ</span>${streakDays() ? `<span class="pill">${ICON.flame} <b class="g">${streakDays()}</b> ngày liên tục</span>` : ''}
-      <button class="btn blue" data-act="review">${ICON.refresh} Ôn lại${due ? ` <span class="badge">${due}</span>` : ''}</button>
-      <button class="ibtn" data-act="settings" aria-label="Góc bố mẹ – cài đặt">${ICON.gear}</button>
     </div>
-  </header>
+  </div>
   <div class="rowhead"><h1>Chọn chủ đề</h1><p class="mut">Mỗi chủ đề có các chặng khoảng 10 từ · học hết chặng thì làm bài kiểm tra</p></div>
   <div class="topics">${TOPICS.map(topicCard).join('')}${(D.SOON || []).map(soonCard).join('')}</div>
   <div class="homebar">
@@ -423,7 +426,7 @@ function vTopic() {
   <header class="top">
     <button class="ibtn" data-act="home" aria-label="Về trang chủ">${ICON.back}</button>
     <h1 class="th"><span class="zh">${t.zh}</span><span>${t.vi}</span><small>${P.set.py ? t.py : ''}${P.set.py && P.set.en ? ' · ' : ''}${P.set.en ? t.en : ''}</small></h1>
-    <button class="btn white" data-act="playall">${ICON.speaker} Nghe cả chặng</button>
+    <button class="btn white" data-act="playall" aria-label="Nghe cả chặng">${ICON.speaker}<span class="lb"> Nghe cả chặng</span></button>
   </header>
   <div class="tabs">${t.stages.map((s, j) => {
     const u = unlocked(t.id, j), p = passed(t.id, j);
@@ -461,7 +464,7 @@ function vWord() {
   }
   return `<div class="wrap" style="${tvars(t)}">
   <header class="top">
-    <button class="btn white" data-act="topic" data-t="${t.id}" data-i="${w.stage}">${ICON.back} ${t.vi} · Chặng ${w.stage + 1}</button>
+    <button class="btn white" data-act="topic" data-t="${t.id}" data-i="${w.stage}" aria-label="Về ${t.vi} · Chặng ${w.stage + 1}">${ICON.back}<span class="lb"> ${t.vi} · Chặng ${w.stage + 1}</span></button>
     <div class="dots" aria-label="Từ ${idx + 1} trên ${st.length}">${st.map((x, j) => `<i class="${j === idx ? 'cur' : learned(x.id) ? 'done' : ''}"></i>`).join('')}</div>
     <button class="ibtn" data-act="wnav" data-d="-1" ${idx === 0 ? 'disabled' : ''} aria-label="Từ trước">${ICON.back}</button>
     <button class="ibtn dark" data-act="wnav" data-d="1" aria-label="${idx === st.length - 1 ? 'Xong chặng, về danh sách từ' : 'Từ tiếp theo'}">${ICON.next}</button>
@@ -637,7 +640,7 @@ function vQuiz() {
   return `<div class="wrap" style="${tvars(t)}">
   <header class="top">
     <button class="ibtn" data-act="quitquiz" aria-label="Thoát bài">${ICON.close}</button>
-    <div><h1 style="font-size:22px">${title}</h1><div class="mut">${Q.qs.length} câu · đúng ${Q.score}</div></div>
+    <div class="qt"><h1 style="font-size:22px">${title}</h1><div class="mut">${Q.qs.length} câu · đúng ${Q.score}</div></div>
     <div class="qdots" aria-label="Câu ${Q.k + 1} trên ${Q.qs.length}">${Q.qs.map((x, j) => `<i class="${x.res === 'ok' ? 'q-ok' : x.res === 'bad' ? 'q-bad' : j === Q.k ? 'q-cur' : ''}">${j + 1}</i>`).join('')}</div>
   </header>
   ${body}
