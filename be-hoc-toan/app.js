@@ -209,18 +209,20 @@ const clearAns = g => { const b = $(`#${g} .ans`); if (b) { b.hidden = true; b.i
 
 /* ================= trò 1: đếm quả ================= */
 const POS = [[28, 16], [50, 10], [72, 16], [20, 30], [40, 26], [60, 28], [80, 32], [30, 44], [50, 40], [70, 46], [22, 56], [78, 58]];
-const g1 = { mode: 'auto', goal: 0, n: 0, kind: 'cam', lock: false, miss: 0, a: 0, b: 0, added: 0, removed: 0, stack: [], last: '' };
+const POSD = [[38, 12], [50, 12], [62, 12], [28, 22], [39, 22], [50, 22], [61, 22], [72, 22], [22, 33], [33, 33], [44, 33], [55, 33], [66, 33], [77, 33], [24, 44], [35, 44], [46, 44], [57, 44], [68, 44], [79, 44], [30, 54], [42, 54], [54, 54], [66, 54]];
+const g1 = { dense: false, mode: 'auto', goal: 0, n: 0, kind: 'cam', lock: false, miss: 0, a: 0, b: 0, added: 0, removed: 0, stack: [], last: '' };
 $('#tree').innerHTML = TREE + '<div id="fr"></div>';
 $('#basket').innerHTML = BASKET_BACK + '<div class="pile" id="pile"></div>' + BASKET_FRONT + '<div class="tally"><b id="cnt">0</b><div class="dots" id="dots"></div></div>';
-const fruitBtn = s => `<button class="fruit" data-s="${s}" style="left:${POS[s][0]}%;top:${POS[s][1]}%" aria-label="Quả ${FR[g1.kind].n}">${fruit(g1.kind)}</button>`;
+const posL = () => g1.dense ? POSD : POS;
+const fruitBtn = s => `<button class="fruit" data-s="${s}" style="left:${posL()[s][0]}%;top:${posL()[s][1]}%" aria-label="Quả ${FR[g1.kind].n}">${fruit(g1.kind)}</button>`;
 function tally1() { $('#cnt').textContent = g1.n; $('#dots').innerHTML = Array.from({ length: g1.goal }, (_, i) => `<i class="${i < g1.n ? 'on' : ''}"></i>`).join(''); }
 function g1Make() {
   const lv = P.lv.g1, pf = P.pref.g1, X = pf.max; let r, tries = 0;
   do {
     if (pf.mode === 'count') r = pick(['auto', 'done']) === 'auto' ? { mode: 'auto', goal: rnd(1, X) } : { mode: 'done', goal: rnd(3, X) };
-    else if (pf.mode === 'add') { const a = rnd(1, X - 1), b = rnd(1, Math.min(5, X - a)); r = { mode: 'add', a, b, goal: a + b }; }
-    else if (pf.mode === 'sub') { const a = rnd(3, X), b = rnd(1, Math.min(5, a - 1)); r = { mode: 'take', a, b, goal: a - b }; }
-    else if (pf.mode === 'flash') r = { mode: 'flash', goal: rnd(3, Math.min(9, X)) };
+    else if (pf.mode === 'add') { const a = rnd(1, X - 1), b = rnd(1, Math.min(X > 10 ? 9 : 5, X - a)); r = { mode: 'add', a, b, goal: a + b }; }
+    else if (pf.mode === 'sub') { const a = rnd(3, X), b = rnd(1, Math.min(X > 10 ? 9 : 5, a - 1)); r = { mode: 'take', a, b, goal: a - b }; }
+    else if (pf.mode === 'flash') r = { mode: 'flash', goal: rnd(3, X > 10 ? 12 : Math.min(9, X)) };
     else if (lv === 1) r = { mode: 'auto', goal: rnd(1, 5) };
     else if (lv === 2) r = { mode: 'auto', goal: rnd(4, 8) };
     else if (lv === 3) r = { mode: 'done', goal: rnd(3, 8) };
@@ -239,7 +241,7 @@ const eqT = done => `${g1.a} ${g1.mode === 'add' ? '+' : '−'} ${g1.b} = ${done
 function pickBar() {
   const pf = P.pref.g1, M = [['lv', 'Tự động'], ['count', 'Đếm'], ['add', 'Cộng +'], ['sub', 'Trừ −'], ['flash', 'Nhanh mắt']];
   $('#g1pick').innerHTML = '<div>' + M.map(([k, t]) => `<button data-m="${k}" class="${pf.mode === k ? 'on' : ''}">${t}</button>`).join('') + '</div>'
-    + (pf.mode === 'lv' ? '' : '<div class="rg"><span>Số lớn nhất</span>' + [5, 10].map(x => `<button data-x="${x}" class="${pf.max === x ? 'on' : ''}">${x}</button>`).join('') + '</div>');
+    + (pf.mode === 'lv' ? '' : '<div class="rg"><span>Số lớn nhất</span>' + [5, 10, 20].map(x => `<button data-x="${x}" class="${pf.max === x ? 'on' : ''}">${x}</button>`).join('') + '</div>');
 }
 $('#g1pick').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; ctx();
@@ -253,8 +255,9 @@ function g1Start(talk) {
   $('#basket').classList.toggle('nodots', R.mode !== 'auto');
   $('#basket').classList.toggle('big', R.mode !== 'auto');
   clearAns('g1'); setLv('g1'); pickBar(); $('#eq').textContent = '';
-  const m = R.mode === 'auto' ? Math.min(12, R.goal + 2 + rnd(0, 1)) : R.mode === 'done' ? Math.min(12, R.goal + 2) : R.mode === 'add' ? R.b + 3 : 0;
-  $('#fr').innerHTML = POS.slice(0, m).map((_, s) => fruitBtn(s)).join('');
+  const m = R.mode === 'auto' ? Math.min(22, R.goal + 2 + rnd(0, 1)) : R.mode === 'done' ? Math.min(22, R.goal + 2) : R.mode === 'add' ? R.b + 3 : 0;
+  g1.dense = Math.max(m, R.goal) > 12; $('#fr').classList.toggle('dense', g1.dense); $('#basket').classList.toggle('xl', Math.max(R.goal, R.a || 0) > 10);
+  $('#fr').innerHTML = posL().slice(0, m).map((_, s) => fruitBtn(s)).join('');
   $$('#fr .fruit').forEach(drag1);
   const sp = k => `<span class="${k}">${fruit(R.kind)}</span>`;
   $('#pile').innerHTML = R.mode === 'add' ? Array.from({ length: R.a }, () => sp('pre')).join('') : R.mode === 'take' ? Array.from({ length: R.a }, () => sp('tk')).join('') : '';
@@ -281,7 +284,7 @@ function into1(el) {
 async function g1Ask(c) {
   $('#eq').textContent = eqT(0);
   await c.say([L.g1ask]);
-  const r = await choose(c, 'g1', g1.goal, { max: 12 });
+  const r = await choose(c, 'g1', g1.goal, { max: 21 });
   $('#eq').textContent = eqT(1);
   await finish(c, 'g1', g1.miss + r.miss, r.assisted, [L.g1in(g1.goal), L.g1eq(g1.a, g1.b, g1.goal, g1.mode === 'take')]);
 }
@@ -289,9 +292,9 @@ function g1Flash() {
   TOK.g1++; flow('g1', async c => {
     clearAns('g1'); $('#fr').innerHTML = '';
     await c.say([L.g1flash]); await c.w(400);
-    const show = async ms => { $('#fr').innerHTML = POS.slice(0, g1.goal).map((_, s) => fruitBtn(s)).join(''); $$('#fr .fruit').forEach(e => e.style.pointerEvents = 'none'); await c.w(ms); $('#fr').innerHTML = ''; };
+    const show = async ms => { $('#fr').innerHTML = posL().slice(0, g1.goal).map((_, s) => fruitBtn(s)).join(''); $$('#fr .fruit').forEach(e => e.style.pointerEvents = 'none'); await c.w(ms); $('#fr').innerHTML = ''; };
     await show(1800);
-    const r = await choose(c, 'g1', g1.goal, { max: 12, onMiss: n => { if (n === 1) { $('#fr').innerHTML = POS.slice(0, g1.goal).map((_, s) => fruitBtn(s)).join(''); setTimeout(() => { if (TOK.g1 && S.cur === 'g1') $('#fr').innerHTML = ''; }, 2600); } } });
+    const r = await choose(c, 'g1', g1.goal, { max: 21, onMiss: n => { if (n === 1) { $('#fr').innerHTML = posL().slice(0, g1.goal).map((_, s) => fruitBtn(s)).join(''); setTimeout(() => { if (TOK.g1 && S.cur === 'g1') $('#fr').innerHTML = ''; }, 2600); } } });
     await finish(c, 'g1', r.miss, r.assisted, [L.g1flashOk(g1.goal)]);
   });
 }
