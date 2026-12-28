@@ -95,7 +95,14 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .tool.wide{grid-column:span 2;aspect-ratio:auto;height:64px;flex-direction:row;gap:8px;font-size:26px}
 .tool.wide small{font-size:16px;margin:0}
 .tool.wide.on{background:#d9ffe6;box-shadow:0 0 0 4px #3ddc84}
-#stage{grid-area:stage;display:flex;align-items:center;justify-content:center;min-height:0;min-width:0}
+#stage{grid-area:stage;position:relative;display:flex;align-items:center;justify-content:center;min-height:0;min-width:0;touch-action:none}
+#stage.zoomed{overflow:hidden;border-radius:22px}
+#stage.hand #board{cursor:grab}
+#board{flex:none}
+#zoom{position:absolute;right:4px;bottom:6px;z-index:5;display:flex;flex-direction:column;gap:8px}
+#zoom .ib{width:56px;padding:0;background:rgba(255,255,255,.92);font-weight:800;font-size:30px}
+#zoom .ib:disabled{opacity:.4}
+#zoom .ib.on{background:#fff4bd;box-shadow:0 0 0 4px var(--sel)}
 #board{position:relative;background:#fff;border-radius:22px;box-shadow:0 8px 0 rgba(43,33,64,.1),0 18px 40px rgba(43,33,64,.18);touch-action:none;cursor:crosshair}
 #board canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:22px}
 #loading{position:absolute;inset:0;border-radius:22px;display:grid;place-items:center;background:#fff;font-size:26px;font-weight:700;z-index:3}
@@ -167,6 +174,12 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
         <canvas id="cv"></canvas>
         <canvas id="ln"></canvas>
         <div id="loading">Đang chuẩn bị tranh… 🖌️</div>
+      </div>
+      <div id="zoom">
+        <button class="ib" id="handBtn" aria-label="Kéo tranh" hidden>✋</button>
+        <button class="ib" id="fitBtn" aria-label="Xem cả bức tranh" hidden>🖼️</button>
+        <button class="ib" id="zinBtn" aria-label="Phóng to">➕</button>
+        <button class="ib" id="zoutBtn" aria-label="Thu nhỏ" disabled>➖</button>
       </div>
     </main>
     <footer id="pal">
@@ -1653,9 +1666,35 @@ ART.push({
 
   /* ---------- drawing ---------- */
   let brect = null;
+  /* ---------- zoom ---------- */
+  const ZMAX = 4, view = { z: 1, x: 0, y: 0, hand: false };
+  function applyView() {
+    view.z = Math.max(1, Math.min(ZMAX, view.z));
+    const mxp = Math.max(0, (board.offsetWidth * view.z - stage.clientWidth) / 2), myp = Math.max(0, (board.offsetHeight * view.z - stage.clientHeight) / 2);
+    view.x = Math.max(-mxp, Math.min(mxp, view.x)); view.y = Math.max(-myp, Math.min(myp, view.y));
+    const zoomed = view.z > 1.001;
+    if (!zoomed) view.hand = false;
+    board.style.transform = zoomed ? 'translate(' + view.x + 'px,' + view.y + 'px) scale(' + view.z + ')' : '';
+    stage.classList.toggle('zoomed', zoomed); stage.classList.toggle('hand', view.hand);
+    $('#zinBtn').disabled = view.z >= ZMAX - 0.001; $('#zoutBtn').disabled = !zoomed;
+    $('#handBtn').hidden = $('#fitBtn').hidden = !zoomed;
+    $('#handBtn').classList.toggle('on', view.hand);
+    brect = null;
+  }
+  // position of a pointer relative to the middle of the stage
+  function sp(e) { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left - r.width / 2, y: e.clientY - r.top - r.height / 2 }; }
+  // zoom to z so that the picture point that was under "from" ends up under "to"
+  function zoomTo(z, from, to, base) {
+    const b = base || view; z = Math.max(1, Math.min(ZMAX, z));
+    const x = to.x - (from.x - b.x) / b.z * z, y = to.y - (from.y - b.y) / b.z * z;
+    view.z = z; view.x = x; view.y = y; applyView();
+  }
+  function zoomStep(f) { let z = view.z * f; if (z < 1.05) z = 1; const o = { x: 0, y: 0 }; zoomTo(z, o, o); sfx.tool(); }
+  function resetView() { view.z = 1; view.x = view.y = 0; view.hand = false; applyView(); }
+
   function pt(e) { const r = brect || (brect = board.getBoundingClientRect()); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
   function widthFor(e) {
-    const base = SIZES[state.size] * (state.tool === 'erase' ? 1.5 : 1);
+    const base = SIZES[state.size] * (state.tool === 'erase' ? 1.5 : 1) / view.z; // zoomed in = finer line on the picture
     if (e.pointerType === 'pen') { const p = e.pressure > 0 ? e.pressure : 0.5; return base * (0.45 + 1.0 * p); }
     return base;
   }
@@ -1698,7 +1737,7 @@ ART.push({
     drawWith({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, c => { for (const s of list) paintCurve(c, s.m0, s.p, s.m1, s.w, s.col, tool); });
   }
   function stampAt(p) {
-    const s = STAMP_SIZES[state.size], rot = (Math.random() - 0.5) * 0.5;
+    const s = STAMP_SIZES[state.size] / view.z, rot = (Math.random() - 0.5) * 0.5;
     cx.save(); cx.translate(p.x, p.y); cx.rotate(rot); cx.font = s + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
     cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(state.stamp, 0, 0); cx.restore();
     grow({ x: p.x - s, y: p.y - s, w: s * 2, h: s * 2 });
@@ -1712,32 +1751,88 @@ ART.push({
     commit(r); burst(e.clientX, e.clientY, 16); sfx.fill();
   }
 
-  board.addEventListener('contextmenu', e => e.preventDefault());
-  board.addEventListener('pointerdown', e => {
-    if (busy || cur) return;
-    if (e.pointerType === 'pen' && !penSeen) { penSeen = true; $('#fingerBtn').hidden = false; }
-    if (e.pointerType === 'touch' && penSeen && !state.allowFinger) return; // palm rejection
+  /* ---------- pointers: one draws, two fingers zoom + move ---------- */
+  const touches = new Map();
+  let pinch = null, pan = null;
+  function startPinch() {
+    const [a, b] = [...touches.keys()];
+    const p = touches.get(a), q = touches.get(b);
+    pinch = { a, b, d: Math.max(20, Math.hypot(p.x - q.x, p.y - q.y)), m: { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }, base: { z: view.z, x: view.x, y: view.y }, moved: false };
+    pan = null;
+  }
+  function movePinch() {
+    const p = touches.get(pinch.a), q = touches.get(pinch.b); if (!p || !q) return;
+    const d = Math.hypot(p.x - q.x, p.y - q.y), m = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 };
+    if (!pinch.moved && Math.abs(d - pinch.d) < 12 && Math.hypot(m.x - pinch.m.x, m.y - pinch.m.y) < 12) return; // resting hand
+    pinch.moved = true;
+    zoomTo(pinch.base.z * d / pinch.d, pinch.m, m, pinch.base);
+  }
+  // throw away a stroke that turned out to be the first finger of a pinch
+  function cancelStroke() {
+    const s = cur; cur = null;
+    if (!s || !s.dirty) return;
+    const r = clampRect({ x: s.dirty.x0, y: s.dirty.y0, w: s.dirty.x1 - s.dirty.x0, h: s.dirty.y1 - s.dirty.y0 });
+    if (!r) return;
+    cx.clearRect(r.x, r.y, r.w, r.h); cx.drawImage(bkC, r.x, r.y, r.w, r.h, r.x, r.y, r.w, r.h);
+  }
+
+  stage.addEventListener('contextmenu', e => e.preventDefault());
+  stage.addEventListener('pointerdown', e => {
+    if (busy || e.target.closest('#zoom')) return;
+    if (e.pointerType === 'pen') {
+      if (!penSeen) { penSeen = true; $('#fingerBtn').hidden = false; }
+      pinch = null; // the pen wins over whatever the resting hand was doing
+      if (pan && pan.id !== e.pointerId) pan = null;
+    }
+    if (e.pointerType === 'touch') {
+      if (cur && cur.pen) return; // palm resting while the pen draws
+      touches.set(e.pointerId, sp(e));
+      if (touches.size >= 2) {
+        e.preventDefault();
+        if (cur && !cur.done && cur.dist > 60) return; // already drawing: ignore the extra finger
+        cancelStroke();
+        if (!pinch) startPinch();
+        return;
+      }
+    }
+    if (cur) return;
     e.preventDefault();
-    try { board.setPointerCapture(e.pointerId); } catch (_) { }
+    try { stage.setPointerCapture(e.pointerId); } catch (_) { }
+    if (view.hand) { pan = { id: e.pointerId, from: sp(e), base: { z: view.z, x: view.x, y: view.y } }; return; }
+    if (!board.contains(e.target)) return;
+    if (e.pointerType === 'touch' && penSeen && !state.allowFinger) return; // palm rejection
     audio(); brect = board.getBoundingClientRect();
     const p = pt(e);
-    cur = { id: e.pointerId, p, m: p, w: widthFor(e), dist: 0, lock: false, dirty: null, lastStamp: p };
-    if (state.tool === 'fill') { doFill(p, e); cur = { id: e.pointerId, done: true }; return; }
-    if (state.tool === 'stamp') { stampAt(p); return; }
+    cur = { id: e.pointerId, pen: e.pointerType === 'pen', p, m: p, w: widthFor(e), dist: 0, lock: false, dirty: null, lastStamp: p, tap: null };
+    if (state.tool === 'fill' || state.tool === 'stamp') {
+      // a finger may turn into a pinch, so fill / stamp when it lifts; pen and mouse act at once
+      if (e.pointerType === 'touch') cur.tap = { p, clientX: e.clientX, clientY: e.clientY };
+      else if (state.tool === 'fill') { doFill(p, e); cur.done = true; }
+      else stampAt(p);
+      return;
+    }
     if (state.lock && state.tool !== 'erase') {
       const id = findRegion(p.x, p.y);
       if (id) { ensureMask(id); cur.lock = true; }
     }
     dot(p, cur.w);
   });
-  board.addEventListener('pointermove', e => {
+  stage.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch' && touches.has(e.pointerId)) touches.set(e.pointerId, sp(e));
+    if (pinch) { if (e.pointerId === pinch.a || e.pointerId === pinch.b) movePinch(); return; }
+    if (pan) { if (e.pointerId === pan.id) zoomTo(pan.base.z, pan.from, sp(e), pan.base); return; }
     if (!cur || cur.done || e.pointerId !== cur.id) return;
     const evs = (e.getCoalescedEvents && e.getCoalescedEvents()) || [];
     const list = [];
     for (const ev of (evs.length ? evs : [e])) {
       const p = pt(ev);
+      if (state.tool === 'fill') continue;
       if (state.tool === 'stamp') {
-        if (Math.hypot(p.x - cur.lastStamp.x, p.y - cur.lastStamp.y) > STAMP_SIZES[state.size] * 0.9) { stampAt(p); cur.lastStamp = p; }
+        if (Math.hypot(p.x - cur.lastStamp.x, p.y - cur.lastStamp.y) > STAMP_SIZES[state.size] * 0.9 / view.z) {
+          if (cur.tap) { stampAt(cur.tap.p); cur.tap = null; }
+          cur.dist += Math.hypot(p.x - cur.lastStamp.x, p.y - cur.lastStamp.y);
+          stampAt(p); cur.lastStamp = p;
+        }
         continue;
       }
       cur.w = cur.w * 0.6 + widthFor(ev) * 0.4;
@@ -1749,14 +1844,28 @@ ART.push({
     if (list.length) drawSegs(list);
   });
   function endStroke(e) {
+    touches.delete(e.pointerId);
+    if (pinch && (e.pointerId === pinch.a || e.pointerId === pinch.b)) pinch = null;
+    if (pan && e.pointerId === pan.id) pan = null;
     if (!cur || e.pointerId !== cur.id) return;
     const s = cur; cur = null;
     if (s.done) return;
+    if (s.tap) {
+      if (e.type === 'pointercancel') return;
+      if (state.tool === 'fill') { doFill(s.tap.p, s.tap); return; }
+      cur = s; stampAt(s.tap.p); cur = null;
+    }
     if (state.tool !== 'stamp' && s.dirty) { cur = s; drawSegs([{ m0: s.m, p: s.p, m1: s.p, w: s.w, col: colorNow() }]); cur = null; }
     if (s.dirty) commit({ x: s.dirty.x0, y: s.dirty.y0, w: s.dirty.x1 - s.dirty.x0, h: s.dirty.y1 - s.dirty.y0 });
   }
-  board.addEventListener('pointerup', endStroke);
-  board.addEventListener('pointercancel', endStroke);
+  stage.addEventListener('pointerup', endStroke);
+  stage.addEventListener('pointercancel', endStroke);
+  stage.addEventListener('wheel', e => {
+    e.preventDefault(); if (busy || cur) return;
+    const m = sp(e);
+    if (e.ctrlKey) zoomTo(view.z * Math.exp(-e.deltaY * 0.01), m, m);
+    else { view.x -= e.deltaX; view.y -= e.deltaY; applyView(); }
+  }, { passive: false });
   document.addEventListener('gesturestart', e => e.preventDefault());
 
   /* ---------- UI ---------- */
@@ -1765,7 +1874,7 @@ ART.push({
     TOOLS.forEach(t => {
       const b = document.createElement('button'); b.className = 'tool'; b.dataset.tool = t.id; b.setAttribute('aria-label', t.lab);
       b.innerHTML = t.ico + '<small>' + t.lab + '</small>';
-      b.onclick = () => { state.tool = t.id; sfx.tool(); syncUI(); };
+      b.onclick = () => { state.tool = t.id; view.hand = false; applyView(); sfx.tool(); syncUI(); };
       tools.appendChild(b);
     });
     const lock = document.createElement('button'); lock.className = 'tool wide'; lock.id = 'lockBtn'; lock.setAttribute('aria-label', 'Tô trong nét');
@@ -1774,7 +1883,7 @@ ART.push({
     const colors = $('#colors');
     PALETTE.forEach(c => {
       const b = document.createElement('button'); b.className = 'sw'; b.style.background = c; b.dataset.c = c; b.setAttribute('aria-label', 'màu ' + c);
-      b.onclick = () => { state.color = c; if (state.tool === 'erase') state.tool = 'brush'; sfx.pick(); syncUI(); };
+      b.onclick = () => { state.color = c; view.hand = false; applyView(); if (state.tool === 'erase') state.tool = 'brush'; sfx.pick(); syncUI(); };
       colors.appendChild(b);
     });
     const sizes = $('#sizes');
@@ -1790,6 +1899,10 @@ ART.push({
       b.onclick = () => { state.stamp = s; sfx.pick(); syncUI(); };
       st.appendChild(b);
     });
+    $('#zinBtn').onclick = () => zoomStep(1.5);
+    $('#zoutBtn').onclick = () => zoomStep(1 / 1.5);
+    $('#handBtn').onclick = () => { view.hand = !view.hand; sfx.tool(); applyView(); };
+    $('#fitBtn').onclick = () => { sfx.tool(); resetView(); };
     $('#undoBtn').onclick = doUndo;
     $('#clearBtn').onclick = () => modal('🗑️', 'Xóa hết tranh?', 'Bé muốn tô lại từ đầu phải không?', [['Thôi', ''], ['Xóa hết', 'pri', clearAll]]);
     $('#doneBtn').onclick = finish;
@@ -1812,6 +1925,7 @@ ART.push({
   function fitBoard() {
     const aw = stage.clientWidth - 6, ah = stage.clientHeight - 10; if (aw <= 0 || ah <= 0) return;
     const w = Math.min(aw, ah * 4 / 3); board.style.width = Math.floor(w) + 'px'; board.style.height = Math.floor(w * 3 / 4) + 'px';
+    applyView();
   }
   new ResizeObserver(fitBoard).observe(stage);
   addEventListener('resize', () => { fitBoard(); fitFx(); });
@@ -1853,7 +1967,7 @@ ART.push({
     saveNow(); picId = null; $('#studio').hidden = true; $('#home').hidden = false; buildHome();
   }
   async function openPicture(art) {
-    busy = true; picId = art.id; cur = null;
+    busy = true; picId = art.id; cur = null; pinch = pan = null; touches.clear(); resetView();
     $('#home').hidden = true; $('#studio').hidden = false; $('#loading').hidden = false;
     $('#title').textContent = art.emoji + ' ' + art.name;
     syncUI(); fitBoard();

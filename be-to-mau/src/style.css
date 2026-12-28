@@ -47,7 +47,14 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .tool.wide{grid-column:span 2;aspect-ratio:auto;height:64px;flex-direction:row;gap:8px;font-size:26px}
 .tool.wide small{font-size:16px;margin:0}
 .tool.wide.on{background:#d9ffe6;box-shadow:0 0 0 4px #3ddc84}
-#stage{grid-area:stage;display:flex;align-items:center;justify-content:center;min-height:0;min-width:0}
+#stage{grid-area:stage;position:relative;display:flex;align-items:center;justify-content:center;min-height:0;min-width:0;touch-action:none}
+#stage.zoomed{overflow:hidden;border-radius:22px}
+#stage.hand #board{cursor:grab}
+#board{flex:none}
+#zoom{position:absolute;right:4px;bottom:6px;z-index:5;display:flex;flex-direction:column;gap:8px}
+#zoom .ib{width:56px;padding:0;background:rgba(255,255,255,.92);font-weight:800;font-size:30px}
+#zoom .ib:disabled{opacity:.4}
+#zoom .ib.on{background:#fff4bd;box-shadow:0 0 0 4px var(--sel)}
 #board{position:relative;background:#fff;border-radius:22px;box-shadow:0 8px 0 rgba(43,33,64,.1),0 18px 40px rgba(43,33,64,.18);touch-action:none;cursor:crosshair}
 #board canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:22px}
 #loading{position:absolute;inset:0;border-radius:22px;display:grid;place-items:center;background:#fff;font-size:26px;font-weight:700;z-index:3}
